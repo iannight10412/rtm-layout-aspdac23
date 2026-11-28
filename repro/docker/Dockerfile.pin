@@ -1,0 +1,33 @@
+# Optional x86-64 Linux container with Intel Pin (for native x86-64 Linux / Windows x86-64 hosts).
+# Note: Intel Pin does not work reliably under Apple Silicon Rosetta 2; use Dockerfile (Valgrind) on Apple Silicon.
+FROM --platform=linux/amd64 ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    gcc \
+    g++ \
+    make \
+    git \
+    python3 \
+    valgrind \
+    file \
+    dos2unix \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt
+
+RUN git clone https://github.com/embecosm/mibench.git /opt/mibench
+
+COPY docker/pin-linux.tar.gz /tmp/pin-linux.tar.gz
+RUN mkdir -p /opt/pin && \
+    tar -xzf /tmp/pin-linux.tar.gz -C /opt/pin --strip-components=1 && \
+    rm -f /tmp/pin-linux.tar.gz
+
+ENV PIN_ROOT=/opt/pin
+ENV PATH="/opt/pin:${PATH}"
+
+WORKDIR /workspace
+CMD ["/bin/bash"]

@@ -242,43 +242,9 @@ def run_all_experiments(
     save_csv(os.path.join(output_dir, "exp2_fig7_shrinking.csv"), exp2_rows, exp2_fields)
     save_csv(os.path.join(output_dir, "exp3_fig8_combined.csv"), exp3_rows, ["dataset", "AVG+BGP_shifts", "SG+BGP_shifts", "SG+BGP+SSM_shifts", "AVG_DBCs", "SG_DBCs"])
 
-    # Generate SVG charts
-    save_grouped_bar_svg(
-        os.path.join(output_dir, "fig6_placement.svg"),
-        "Figure 6 Reproduction: Shifts per Instruction (Pure RTM Placement)",
-        "Shifts per Instruction",
-        categories,
-        ["FCFS", "SOA", "SR", "BGP"],
-        {k: [r[k] for r in exp1_rows] for k in ("FCFS", "SOA", "SR", "BGP")},
-        ["#3b82f6", "#f97316", "#9ca3af", "#eab308"],
-    )
-    save_grouped_bar_svg(
-        os.path.join(output_dir, "fig7a_shrinking_shifts.svg"),
-        "Figure 7(a) Reproduction: Shifts per Instruction (Hybrid SPM)",
-        "Shifts per Instruction",
-        categories,
-        ["FCFS", "WA", "LMR", "LWSR", "SSM"],
-        {k: [r[f"{k}_shifts"] for r in exp2_rows] for k in ("FCFS", "WA", "LMR", "LWSR", "SSM")},
-        ["#3b82f6", "#f97316", "#9ca3af", "#eab308", "#06b6d4"],
-    )
-    save_grouped_bar_svg(
-        os.path.join(output_dir, "fig8_combined.svg"),
-        "Figure 8 Reproduction: Combined Methods Shifts & Active DBCs",
-        "Shifts per Instruction",
-        categories,
-        ["AVG+BGP", "SG+BGP", "SG+BGP+SSM"],
-        {
-            "AVG+BGP": [r["AVG+BGP_shifts"] for r in exp3_rows],
-            "SG+BGP": [r["SG+BGP_shifts"] for r in exp3_rows],
-            "SG+BGP+SSM": [r["SG+BGP+SSM_shifts"] for r in exp3_rows],
-        },
-        ["#3b82f6", "#f97316", "#9ca3af"],
-        line_series={
-            "AVG (#DBCs)": [r["AVG_DBCs"] for r in exp3_rows],
-            "SG (#DBCs)": [r["SG_DBCs"] for r in exp3_rows],
-        },
-        right_y_label="#DBCs",
-    )
+    # Generate publication-style SVG charts matching paper Figures 6, 7 (a)(b)(c), and 8
+    from plot_paper_figures import plot_all_from_dir
+    plot_all_from_dir(output_dir)
 
     # Print aggregate summary statistics matching paper reporting style
     def avg_reduction(base_vals: Sequence[float], new_vals: Sequence[float]) -> float:

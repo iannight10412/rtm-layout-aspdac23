@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1290" height="320" viewBox="0 0 1290 320">
+<style>text { font-family: "Times New Roman", Times, Georgia, serif; }</style>
+<rect width="1290" height="320" fill="#FFFFFF"/>
+<rect x="365.0" y="8" width="560" height="28" fill="#FFFFFF" stroke="#BFBFBF" stroke-width="1"/>
+<rect x="393.0" y="17" width="10" height="10" fill="#4472C4"/>
+<text x="408.0" y="27" font-size="14" font-weight="bold" fill="#000000">FCFS</text>
+<rect x="505.0" y="17" width="10" height="10" fill="#ED7D31"/>
+<text x="520.0" y="27" font-size="14" font-weight="bold" fill="#000000">WA</text>
+<rect x="617.0" y="17" width="10" height="10" fill="#A5A5A5"/>
+<text x="632.0" y="27" font-size="14" font-weight="bold" fill="#000000">LMR</text>
+<rect x="729.0" y="17" width="10" height="10" fill="#FFC000"/>
+<text x="744.0" y="27" font-size="14" font-weight="bold" fill="#000000">LWSR</text>
+<rect x="841.0" y="17" width="10" height="10" fill="#5B9BD5"/>
+<text x="856.0" y="27" font-size="14" font-weight="bold" fill="#000000">SSM</text>
+<line x1="88" y1="268.00" x2="418" y2="268.00" stroke="#D9D9D9" stroke-width="1"/>
+<text x="81" y="273.00" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">0</text>
+<line x1="88" y1="224.80" x2="418" y2="224.80" stroke="#D9D9D9" stroke-width="1"/>
+<text x="81" y="229.80" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">2</text>
+<line x1="88" y1="181.60" x2="418" y2="181.60" stroke="#D9D9D9" stroke-width="1"/>
+<text x="81" y="186.60" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">4</text>
+<line x1="88" y1="138.40" x2="418" y2="138.40" stroke="#D9D9D9" stroke-width="1"/>
+<text x="81" y="143.40" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">6</text>
+<line x1="88" y1="95.20" x2="418" y2="95.20" stroke="#D9D9D9" stroke-width="1"/>
+<text x="81" y="100.20" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">8</text>
+<line x1="88" y1="52.00" x2="418" y2="52.00" stroke="#D9D9D9" stroke-width="1"/>
+<text x="81" y="57.00" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">10</text>
+<text x="28" y="160.0" transform="rotate(-90 28 160.0)" text-anchor="middle" font-size="15" font-weight="bold" fill="#000000">shifts per</text>
+<text x="45" y="160.0" transform="rotate(-90 45 160.0)" text-anchor="middle" font-size="15" font-weight="bold" fill="#000000">instruction</text>
+<rect x="92.95" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="99.22" y="65.34" width="5.47" height="202.66" fill="#ED7D31"/>
+<rect x="105.49" y="213.47" width="5.47" height="54.53" fill="#A5A5A5"/>
+<rect x="111.76" y="225.70" width="5.47" height="42.30" fill="#FFC000"/>
+<rect x="118.03" y="221.90" width="5.47" height="46.10" fill="#5B9BD5"/>
+<text x="108.62" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS1</text>
+<rect x="134.20" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="140.47" y="52.00" width="5.47" height="216.00" fill="#ED7D31"/>
+<rect x="146.74" y="105.08" width="5.47" height="162.92" fill="#A5A5A5"/>
+<rect x="153.01" y="164.06" width="5.47" height="103.94" fill="#FFC000"/>
+<rect x="159.28" y="176.00" width="5.47" height="92.00" fill="#5B9BD5"/>
+<text x="149.88" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS2</text>
+<rect x="175.45" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="181.72" y="52.00" width="5.47" height="216.00" fill="#ED7D31"/>
+<rect x="187.99" y="187.39" width="5.47" height="80.61" fill="#A5A5A5"/>
+<rect x="194.26" y="209.59" width="5.47" height="58.41" fill="#FFC000"/>
+<rect x="200.53" y="205.61" width="5.47" height="62.39" fill="#5B9BD5"/>
+<text x="191.12" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS3</text>
+<rect x="216.70" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="222.97" y="104.37" width="5.47" height="163.63" fill="#ED7D31"/>
+<rect x="229.24" y="201.06" width="5.47" height="66.94" fill="#A5A5A5"/>
+<rect x="235.51" y="177.97" width="5.47" height="90.03" fill="#FFC000"/>
+<rect x="241.78" y="215.29" width="5.47" height="52.71" fill="#5B9BD5"/>
+<text x="232.38" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS4</text>
+<rect x="257.95" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="264.22" y="52.00" width="5.47" height="216.00" fill="#ED7D31"/>
+<rect x="270.49" y="224.50" width="5.47" height="43.50" fill="#A5A5A5"/>
+<rect x="276.76" y="246.21" width="5.47" height="21.79" fill="#FFC000"/>
+<rect x="283.03" y="247.56" width="5.47" height="20.44" fill="#5B9BD5"/>
+<text x="273.62" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS5</text>
+<rect x="299.20" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="305.47" y="214.74" width="5.47" height="53.26" fill="#ED7D31"/>
+<rect x="311.74" y="234.87" width="5.47" height="33.13" fill="#A5A5A5"/>
+<rect x="318.01" y="246.40" width="5.47" height="21.60" fill="#FFC000"/>
+<rect x="324.28" y="246.77" width="5.47" height="21.23" fill="#5B9BD5"/>
+<text x="314.88" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS6</text>
+<rect x="340.45" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="346.72" y="138.42" width="5.47" height="129.58" fill="#ED7D31"/>
+<rect x="352.99" y="192.18" width="5.47" height="75.82" fill="#A5A5A5"/>
+<rect x="359.26" y="209.33" width="5.47" height="58.67" fill="#FFC000"/>
+<rect x="365.53" y="217.18" width="5.47" height="50.82" fill="#5B9BD5"/>
+<text x="356.12" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS7</text>
+<rect x="381.70" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="387.97" y="55.91" width="5.47" height="212.09" fill="#ED7D31"/>
+<rect x="394.24" y="210.04" width="5.47" height="57.96" fill="#A5A5A5"/>
+<rect x="400.51" y="248.91" width="5.47" height="19.09" fill="#FFC000"/>
+<rect x="406.78" y="249.33" width="5.47" height="18.67" fill="#5B9BD5"/>
+<text x="397.38" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS8</text>
+<rect x="88" y="52" width="330" height="216" fill="none" stroke="#8C8C8C" stroke-width="1.2"/>
+<text x="253.0" y="312" text-anchor="middle" font-size="16" fill="#000000">(a)</text>
+<line x1="518" y1="268.00" x2="848" y2="268.00" stroke="#D9D9D9" stroke-width="1"/>
+<text x="511" y="273.00" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">0</text>
+<line x1="518" y1="224.80" x2="848" y2="224.80" stroke="#D9D9D9" stroke-width="1"/>
+<text x="511" y="229.80" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">2.5</text>
+<line x1="518" y1="181.60" x2="848" y2="181.60" stroke="#D9D9D9" stroke-width="1"/>
+<text x="511" y="186.60" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">5</text>
+<line x1="518" y1="138.40" x2="848" y2="138.40" stroke="#D9D9D9" stroke-width="1"/>
+<text x="511" y="143.40" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">7.5</text>
+<line x1="518" y1="95.20" x2="848" y2="95.20" stroke="#D9D9D9" stroke-width="1"/>
+<text x="511" y="100.20" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">10</text>
+<line x1="518" y1="52.00" x2="848" y2="52.00" stroke="#D9D9D9" stroke-width="1"/>
+<text x="511" y="57.00" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">12.5</text>
+<text x="458" y="160.0" transform="rotate(-90 458 160.0)" text-anchor="middle" font-size="15" font-weight="bold" fill="#000000">latency per</text>
+<text x="475" y="160.0" transform="rotate(-90 475 160.0)" text-anchor="middle" font-size="15" font-weight="bold" fill="#000000">instruction(ns)</text>
+<rect x="522.95" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="529.22" y="90.55" width="5.47" height="177.45" fill="#ED7D31"/>
+<rect x="535.49" y="210.31" width="5.47" height="57.69" fill="#A5A5A5"/>
+<rect x="541.76" y="220.23" width="5.47" height="47.77" fill="#FFC000"/>
+<rect x="548.03" y="218.86" width="5.47" height="49.14" fill="#5B9BD5"/>
+<text x="538.62" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS1</text>
+<rect x="564.20" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="570.47" y="52.00" width="5.47" height="216.00" fill="#ED7D31"/>
+<rect x="576.74" y="118.10" width="5.47" height="149.90" fill="#A5A5A5"/>
+<rect x="583.01" y="166.40" width="5.47" height="101.60" fill="#FFC000"/>
+<rect x="589.28" y="175.55" width="5.47" height="92.45" fill="#5B9BD5"/>
+<text x="579.88" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS2</text>
+<rect x="605.45" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="611.72" y="52.00" width="5.47" height="216.00" fill="#ED7D31"/>
+<rect x="617.99" y="187.97" width="5.47" height="80.03" fill="#A5A5A5"/>
+<rect x="624.26" y="207.06" width="5.47" height="60.94" fill="#FFC000"/>
+<rect x="630.53" y="202.94" width="5.47" height="65.06" fill="#5B9BD5"/>
+<text x="621.12" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS3</text>
+<rect x="646.70" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="652.97" y="119.21" width="5.47" height="148.79" fill="#ED7D31"/>
+<rect x="659.24" y="193.36" width="5.47" height="74.64" fill="#A5A5A5"/>
+<rect x="665.51" y="175.52" width="5.47" height="92.48" fill="#FFC000"/>
+<rect x="671.78" y="206.40" width="5.47" height="61.60" fill="#5B9BD5"/>
+<text x="662.38" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS4</text>
+<rect x="687.95" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="694.22" y="56.78" width="5.47" height="211.22" fill="#ED7D31"/>
+<rect x="700.49" y="219.32" width="5.47" height="48.68" fill="#A5A5A5"/>
+<rect x="706.76" y="238.60" width="5.47" height="29.40" fill="#FFC000"/>
+<rect x="713.03" y="239.82" width="5.47" height="28.18" fill="#5B9BD5"/>
+<text x="703.62" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS5</text>
+<rect x="729.20" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="735.47" y="214.08" width="5.47" height="53.92" fill="#ED7D31"/>
+<rect x="741.74" y="229.61" width="5.47" height="38.39" fill="#A5A5A5"/>
+<rect x="748.01" y="240.05" width="5.47" height="27.95" fill="#FFC000"/>
+<rect x="754.28" y="240.14" width="5.47" height="27.86" fill="#5B9BD5"/>
+<text x="744.88" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS6</text>
+<rect x="770.45" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="776.72" y="150.68" width="5.47" height="117.32" fill="#ED7D31"/>
+<rect x="782.99" y="190.52" width="5.47" height="77.48" fill="#A5A5A5"/>
+<rect x="789.26" y="204.56" width="5.47" height="63.44" fill="#FFC000"/>
+<rect x="795.53" y="212.65" width="5.47" height="55.35" fill="#5B9BD5"/>
+<text x="786.12" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS7</text>
+<rect x="811.70" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="817.97" y="85.84" width="5.47" height="182.16" fill="#ED7D31"/>
+<rect x="824.24" y="207.35" width="5.47" height="60.65" fill="#A5A5A5"/>
+<rect x="830.51" y="241.11" width="5.47" height="26.89" fill="#FFC000"/>
+<rect x="836.78" y="242.05" width="5.47" height="25.95" fill="#5B9BD5"/>
+<text x="827.38" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS8</text>
+<rect x="518" y="52" width="330" height="216" fill="none" stroke="#8C8C8C" stroke-width="1.2"/>
+<text x="683.0" y="312" text-anchor="middle" font-size="16" fill="#000000">(b)</text>
+<line x1="948" y1="268.00" x2="1278" y2="268.00" stroke="#D9D9D9" stroke-width="1"/>
+<text x="941" y="273.00" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">0</text>
+<line x1="948" y1="224.80" x2="1278" y2="224.80" stroke="#D9D9D9" stroke-width="1"/>
+<text x="941" y="229.80" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">0.15</text>
+<line x1="948" y1="181.60" x2="1278" y2="181.60" stroke="#D9D9D9" stroke-width="1"/>
+<text x="941" y="186.60" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">0.3</text>
+<line x1="948" y1="138.40" x2="1278" y2="138.40" stroke="#D9D9D9" stroke-width="1"/>
+<text x="941" y="143.40" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">0.45</text>
+<line x1="948" y1="95.20" x2="1278" y2="95.20" stroke="#D9D9D9" stroke-width="1"/>
+<text x="941" y="100.20" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">0.6</text>
+<line x1="948" y1="52.00" x2="1278" y2="52.00" stroke="#D9D9D9" stroke-width="1"/>
+<text x="941" y="57.00" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">0.75</text>
+<text x="888" y="160.0" transform="rotate(-90 888 160.0)" text-anchor="middle" font-size="15" font-weight="bold" fill="#000000">energy per</text>
+<text x="905" y="160.0" transform="rotate(-90 905 160.0)" text-anchor="middle" font-size="15" font-weight="bold" fill="#000000">instruction(nJ)</text>
+<rect x="952.95" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="959.22" y="97.10" width="5.47" height="170.90" fill="#ED7D31"/>
+<rect x="965.49" y="215.99" width="5.47" height="52.01" fill="#A5A5A5"/>
+<rect x="971.76" y="225.95" width="5.47" height="42.05" fill="#FFC000"/>
+<rect x="978.03" y="224.02" width="5.47" height="43.98" fill="#5B9BD5"/>
+<text x="968.62" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS1</text>
+<rect x="994.20" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="1000.47" y="52.00" width="5.47" height="216.00" fill="#ED7D31"/>
+<rect x="1006.74" y="124.72" width="5.47" height="143.28" fill="#A5A5A5"/>
+<rect x="1013.01" y="172.79" width="5.47" height="95.21" fill="#FFC000"/>
+<rect x="1019.28" y="181.97" width="5.47" height="86.03" fill="#5B9BD5"/>
+<text x="1009.88" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS2</text>
+<rect x="1035.45" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="1041.72" y="52.00" width="5.47" height="216.00" fill="#ED7D31"/>
+<rect x="1047.99" y="194.27" width="5.47" height="73.73" fill="#A5A5A5"/>
+<rect x="1054.26" y="213.05" width="5.47" height="54.95" fill="#FFC000"/>
+<rect x="1060.53" y="209.13" width="5.47" height="58.87" fill="#5B9BD5"/>
+<text x="1051.12" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS3</text>
+<rect x="1076.70" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="1082.97" y="125.58" width="5.47" height="142.42" fill="#ED7D31"/>
+<rect x="1089.24" y="199.60" width="5.47" height="68.40" fill="#A5A5A5"/>
+<rect x="1095.51" y="182.00" width="5.47" height="86.00" fill="#FFC000"/>
+<rect x="1101.78" y="212.44" width="5.47" height="55.56" fill="#5B9BD5"/>
+<text x="1092.38" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS4</text>
+<rect x="1117.95" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="1124.22" y="62.63" width="5.47" height="205.37" fill="#ED7D31"/>
+<rect x="1130.49" y="224.57" width="5.47" height="43.43" fill="#A5A5A5"/>
+<rect x="1136.76" y="243.72" width="5.47" height="24.28" fill="#FFC000"/>
+<rect x="1143.03" y="244.84" width="5.47" height="23.16" fill="#5B9BD5"/>
+<text x="1133.62" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS5</text>
+<rect x="1159.20" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="1165.47" y="219.24" width="5.47" height="48.76" fill="#ED7D31"/>
+<rect x="1171.74" y="234.65" width="5.47" height="33.35" fill="#A5A5A5"/>
+<rect x="1178.01" y="244.87" width="5.47" height="23.13" fill="#FFC000"/>
+<rect x="1184.28" y="244.99" width="5.47" height="23.01" fill="#5B9BD5"/>
+<text x="1174.88" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS6</text>
+<rect x="1200.45" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="1206.72" y="156.43" width="5.47" height="111.57" fill="#ED7D31"/>
+<rect x="1212.99" y="196.40" width="5.47" height="71.60" fill="#A5A5A5"/>
+<rect x="1219.26" y="210.49" width="5.47" height="57.51" fill="#FFC000"/>
+<rect x="1225.53" y="218.23" width="5.47" height="49.77" fill="#5B9BD5"/>
+<text x="1216.12" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS7</text>
+<rect x="1241.70" y="52.00" width="5.47" height="216.00" fill="#4472C4"/>
+<rect x="1247.97" y="91.46" width="5.47" height="176.54" fill="#ED7D31"/>
+<rect x="1254.24" y="212.70" width="5.47" height="55.30" fill="#A5A5A5"/>
+<rect x="1260.51" y="246.17" width="5.47" height="21.83" fill="#FFC000"/>
+<rect x="1266.78" y="246.98" width="5.47" height="21.02" fill="#5B9BD5"/>
+<text x="1257.38" y="287" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">DS8</text>
+<rect x="948" y="52" width="330" height="216" fill="none" stroke="#8C8C8C" stroke-width="1.2"/>
+<text x="1113.0" y="312" text-anchor="middle" font-size="16" fill="#000000">(c)</text>
+</svg>

@@ -1,23 +1,30 @@
-# build output
-dist/
-.astro/
-
-# dependencies
-node_modules/
-.pnpm-store/
-
-# logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# environment variables
-.env
-.env.production
-
-# macOS
-.DS_Store
-
-# Python
+# Python caches & virtual environments
 __pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Large raw memory traces (regeneratable via `run_repro.py docker-collect`)
+repro/traces/*.trace
+repro/traces/*.out
+repro/traces/*.log
+
+# Large / proprietary Intel Pin archives (user downloads separately if using --backend pin)
+repro/docker/pin-linux.tar.gz
+repro/docker/*.tar.gz
+repro/docker/*.zip
+
+# Temporary / synthetic test outputs (keep repro/results_mibench/ tracked)
+repro/results_synthetic/
+repro/results/

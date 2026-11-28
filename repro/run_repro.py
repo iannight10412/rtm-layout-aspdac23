@@ -8,8 +8,8 @@ Usage:
   python3 repro/run_repro.py check-env
   python3 repro/run_repro.py verify
   python3 repro/run_repro.py synthetic [--scale 0.25] [--output-dir ...]
-  python3 repro/run_repro.py docker-build
-  python3 repro/run_repro.py docker-collect
+  python3 repro/run_repro.py docker-build [--backend valgrind|pin]
+  python3 repro/run_repro.py docker-collect [--backend valgrind|pin] [--max-accesses 200000]
   python3 repro/run_repro.py traces [--trace-dir ...] [--output-dir ...]
 """
 
@@ -57,7 +57,7 @@ def cmd_check_env(_args: argparse.Namespace) -> int:
     print(f"Python        : {py_ver} ({sys.executable})")
     print(f"Repro Dir     : {REPRO_DIR}")
     print(f"Docker CLI    : {docker_bin if docker_bin else 'NOT FOUND'}")
-    print(f"Intel Pin pkg : {'FOUND' if pin_tar.exists() else 'MISSING'} ({pin_tar})")
+    print(f"Intel Pin pkg : {'FOUND' if pin_tar.exists() else 'OPTIONAL/NOT PRESENT'} ({pin_tar})")
 
     if docker_bin:
         res = subprocess.run([docker_bin, "info"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -65,14 +65,13 @@ def cmd_check_env(_args: argparse.Namespace) -> int:
 
     print("\n--- Recommendations ---")
     print("1. Pure Python simulator (`verify`, `synthetic`, `traces`) works natively on this machine.")
+    print("2. Default Docker trace backend (`valgrind`) runs NATIVELY on macOS (Apple Silicon & Intel),")
+    print("   Linux (x86-64 & ARM64), and Windows without requiring Intel Pin or Rosetta 2.")
     if sys_name == "Linux" and machine.lower() in ("x86_64", "amd64"):
-        print("2. Native x86-64 Linux detected: you can run Intel Pin natively OR via Docker.")
+        print("3. Native x86-64 Linux detected: optional `--backend pin` is also supported.")
     else:
-        print(f"2. {sys_name} ({machine}) detected: use Docker (`docker-build` + `docker-collect`)")
-        print("   with `--platform linux/amd64` to collect real MiBench traces via Intel Pin.")
-    if not pin_tar.exists():
-        print("3. To collect real MiBench traces, download Intel Pin (Linux x86-64 tar.gz) and save as:")
-        print(f"   {pin_tar}")
+        print("3. Note: Intel Pin (`--backend pin`) is only reliable on native x86-64 Linux/Windows;")
+        print("   on Apple Silicon Macs, always use the default `--backend valgrind`.")
     return 0
 
 
@@ -118,22 +117,37 @@ def cmd_traces(args: argparse.Namespace) -> int:
     return _run_cmd(cmd)
 
 
-def cmd_docker_build(_args: argparse.Namespace) -> int:
+def cmd_docker_build(args: argparse.Namespace) -> int:
     docker_bin = shutil.which("docker")
     if not docker_bin:
         print("[ERROR] `docker` not found in PATH. Please install Docker Desktop / Docker Engine.", file=sys.stderr)
         return 1
-    pin_tar = DOCKER_DIR / "pin-linux.tar.gz"
-    if not pin_tar.exists():
-        print(f"[ERROR] Missing Intel Pin archive: {pin_tar}", file=sys.stderr)
-        print("Download Linux x86-64 Intel Pin tar.gz from Intel Developer Zone and place it there.", file=sys.stderr)
-        return 1
+    if args.backend == "pin":
+        pin_tar = DOCKER_DIR / "pin-linux.tar.gz"
+        if not pin_tar.exists():
+            print(f"[ERROR] Missing Intel Pin archive: {pin_tar}", file=sys.stderr)
+            print("Download Linux x86-64 Intel Pin tar.gz from Intel Developer Zone and place it there.", file=sys.stderr)
+            return 1
+        return _run_cmd(
+            [
+                docker_bin,
+                "build",
+                "--platform",
+                "linux/amd64",
+                "-t",
+                f"{IMAGE_NAME}-pin",
+                "-f",
+                str(DOCKER_DIR / "Dockerfile.pin"),
+                str(REPRO_DIR),
+            ],
+            cwd=REPRO_DIR,
+        )
+
+    # Default: native-architecture Valgrind Lackey image (works on Apple Silicon, Intel Mac, Linux, Windows)
     return _run_cmd(
         [
             docker_bin,
             "build",
-            "--platform",
-            "linux/amd64",
             "-t",
             IMAGE_NAME,
             "-f",
@@ -154,28 +168,27 @@ def cmd_docker_collect(args: argparse.Namespace) -> int:
     inner_cmd = (
         "cp /workspace/scripts/collect_mibench_traces.sh /tmp/collect.sh && "
         "dos2unix -q /tmp/collect.sh && "
-        f"MAX_ACCESSES={args.max_accesses} bash /tmp/collect.sh"
+        f"TRACER_BACKEND={args.backend} MAX_ACCESSES={args.max_accesses} bash /tmp/collect.sh"
     )
-    return _run_cmd(
+    img = f"{IMAGE_NAME}-pin" if args.backend == "pin" else IMAGE_NAME
+    cmd = [docker_bin, "run", "--rm"]
+    if args.backend == "pin":
+        cmd.extend(["--platform", "linux/amd64"])
+    cmd.extend(
         [
-            docker_bin,
-            "run",
-            "--platform",
-            "linux/amd64",
-            "--rm",
             "-v",
             f"{TRACES_DIR}:/workspace/traces",
             "-v",
             f"{PINTOOL_DIR}:/workspace/pintool:ro",
             "-v",
             f"{SCRIPTS_DIR}:/workspace/scripts:ro",
-            IMAGE_NAME,
+            img,
             "bash",
             "-c",
             inner_cmd,
-        ],
-        cwd=REPRO_DIR,
+        ]
     )
+    return _run_cmd(cmd, cwd=REPRO_DIR)
 
 
 def main() -> None:
@@ -185,7 +198,7 @@ def main() -> None:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_env = sub.add_parser("check-env", help="Check OS, Python, Docker, and Intel Pin setup")
+    p_env = sub.add_parser("check-env", help="Check OS, Python, Docker, and tracer setup")
     p_env.set_defaults(func=cmd_check_env)
 
     p_ver = sub.add_parser("verify", help="Verify paper Figures 2, 3, 4, and 5 exact numbers")
@@ -197,18 +210,20 @@ def main() -> None:
     p_syn.add_argument("--output-dir", type=str, default=None, help="Output directory for CSV/SVG results")
     p_syn.set_defaults(func=cmd_synthetic)
 
-    p_tr = sub.add_parser("traces", help="Run experiments on real Intel Pin *.trace files")
+    p_tr = sub.add_parser("traces", help="Run experiments on real *.trace files")
     p_tr.add_argument("--trace-dir", type=str, default=None, help="Directory with *.trace files (default: repro/traces)")
     p_tr.add_argument("--max-accesses", type=int, default=None, help="Optional max accesses per trace")
     p_tr.add_argument("--hw-params", type=str, default=None, help="Optional custom hw_params.json path")
     p_tr.add_argument("--output-dir", type=str, default=None, help="Output directory for CSV/SVG results")
     p_tr.set_defaults(func=cmd_traces)
 
-    p_db = sub.add_parser("docker-build", help="Build x86-64 Intel Pin + MiBench Docker image")
+    p_db = sub.add_parser("docker-build", help="Build MiBench trace-collection Docker image (default: native Valgrind)")
+    p_db.add_argument("--backend", choices=["valgrind", "pin"], default="valgrind", help="Tracer backend (default: valgrind)")
     p_db.set_defaults(func=cmd_docker_build)
 
     p_dc = sub.add_parser("docker-collect", help="Run container to compile MiBench and collect 8 traces")
-    p_dc.add_argument("--max-accesses", type=int, default=2800000, help="Max memory accesses per benchmark")
+    p_dc.add_argument("--backend", choices=["valgrind", "pin"], default="valgrind", help="Tracer backend (default: valgrind)")
+    p_dc.add_argument("--max-accesses", type=int, default=200000, help="Max memory accesses per benchmark (default: 200000)")
     p_dc.set_defaults(func=cmd_docker_collect)
 
     args = parser.parse_args()

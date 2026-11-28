@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="295" viewBox="0 0 600 295">
+<style>text { font-family: "Times New Roman", Times, Georgia, serif; }</style>
+<rect width="600" height="295" fill="#FFFFFF"/>
+<rect x="36.0" y="10" width="528" height="28" fill="#FFFFFF" stroke="#8C8C8C" stroke-width="1"/>
+<rect x="48.0" y="19" width="18" height="9" fill="#4472C4"/>
+<text x="70.0" y="29" font-size="13" font-weight="bold" fill="#000000">AVG+BGP</text>
+<rect x="143.5" y="19" width="18" height="9" fill="#ED7D31"/>
+<text x="165.5" y="29" font-size="13" font-weight="bold" fill="#000000">SG+BGP</text>
+<rect x="230.5" y="19" width="18" height="9" fill="#A5A5A5"/>
+<text x="252.5" y="29" font-size="13" font-weight="bold" fill="#000000">SG+BGP+SSM</text>
+<line x1="351.5" y1="24" x2="371.5" y2="24" stroke="#FFC000" stroke-width="2.2"/>
+<circle cx="361.5" cy="24" r="3.5" fill="#FFC000"/>
+<text x="375.5" y="29" font-size="13" font-weight="bold" fill="#000000">AVG</text>
+<line x1="416.5" y1="24" x2="436.5" y2="24" stroke="#5B9BD5" stroke-width="2.2"/>
+<circle cx="426.5" cy="24" r="3.5" fill="#5B9BD5"/>
+<text x="440.5" y="29" font-size="13" font-weight="bold" fill="#000000">SG</text>
+<line x1="64" y1="255.00" x2="538" y2="255.00" stroke="#D9D9D9" stroke-width="1"/>
+<text x="56" y="260.00" text-anchor="end" font-size="14" font-weight="bold" fill="#1F1F1F">0</text>
+<line x1="64" y1="214.00" x2="538" y2="214.00" stroke="#D9D9D9" stroke-width="1"/>
+<text x="56" y="219.00" text-anchor="end" font-size="14" font-weight="bold" fill="#1F1F1F">1.5</text>
+<line x1="64" y1="173.00" x2="538" y2="173.00" stroke="#D9D9D9" stroke-width="1"/>
+<text x="56" y="178.00" text-anchor="end" font-size="14" font-weight="bold" fill="#1F1F1F">3</text>
+<line x1="64" y1="132.00" x2="538" y2="132.00" stroke="#D9D9D9" stroke-width="1"/>
+<text x="56" y="137.00" text-anchor="end" font-size="14" font-weight="bold" fill="#1F1F1F">4.5</text>
+<line x1="64" y1="91.00" x2="538" y2="91.00" stroke="#D9D9D9" stroke-width="1"/>
+<text x="56" y="96.00" text-anchor="end" font-size="14" font-weight="bold" fill="#1F1F1F">6</text>
+<line x1="64" y1="50.00" x2="538" y2="50.00" stroke="#D9D9D9" stroke-width="1"/>
+<text x="56" y="55.00" text-anchor="end" font-size="14" font-weight="bold" fill="#1F1F1F">7.5</text>
+<text x="546" y="260.00" text-anchor="start" font-size="14" font-weight="bold" fill="#1F1F1F">0</text>
+<text x="546" y="208.75" text-anchor="start" font-size="14" font-weight="bold" fill="#1F1F1F">8</text>
+<text x="546" y="157.50" text-anchor="start" font-size="14" font-weight="bold" fill="#1F1F1F">16</text>
+<text x="546" y="106.25" text-anchor="start" font-size="14" font-weight="bold" fill="#1F1F1F">24</text>
+<text x="546" y="55.00" text-anchor="start" font-size="14" font-weight="bold" fill="#1F1F1F">32</text>
+<text x="19" y="152.5" transform="rotate(-90 19 152.5)" text-anchor="middle" font-size="15" font-weight="bold" fill="#000000">shifts per instruction</text>
+<text x="585" y="152.5" transform="rotate(-90 585 152.5)" text-anchor="middle" font-size="15" font-weight="bold" fill="#000000">#DBCs</text>
+<rect x="73.48" y="152.61" width="12.23" height="102.39" fill="#4472C4"/>
+<rect x="86.91" y="152.61" width="12.23" height="102.39" fill="#ED7D31"/>
+<rect x="100.34" y="214.54" width="12.23" height="40.46" fill="#A5A5A5"/>
+<text x="93.62" y="277" text-anchor="middle" font-size="14" font-weight="bold" fill="#000000">DS1</text>
+<rect x="132.73" y="116.34" width="12.23" height="138.66" fill="#4472C4"/>
+<rect x="146.16" y="116.34" width="12.23" height="138.66" fill="#ED7D31"/>
+<rect x="159.59" y="194.69" width="12.23" height="60.31" fill="#A5A5A5"/>
+<text x="152.88" y="277" text-anchor="middle" font-size="14" font-weight="bold" fill="#000000">DS2</text>
+<rect x="191.98" y="77.65" width="12.23" height="177.35" fill="#4472C4"/>
+<rect x="205.41" y="77.65" width="12.23" height="177.35" fill="#ED7D31"/>
+<rect x="218.84" y="207.37" width="12.23" height="47.63" fill="#A5A5A5"/>
+<text x="212.12" y="277" text-anchor="middle" font-size="14" font-weight="bold" fill="#000000">DS3</text>
+<rect x="251.23" y="126.55" width="12.23" height="128.45" fill="#4472C4"/>
+<rect x="264.66" y="126.55" width="12.23" height="128.45" fill="#ED7D31"/>
+<rect x="278.09" y="192.17" width="12.23" height="62.83" fill="#A5A5A5"/>
+<text x="271.38" y="277" text-anchor="middle" font-size="14" font-weight="bold" fill="#000000">DS4</text>
+<rect x="310.48" y="123.70" width="12.23" height="131.30" fill="#4472C4"/>
+<rect x="323.91" y="123.70" width="12.23" height="131.30" fill="#ED7D31"/>
+<rect x="337.34" y="231.34" width="12.23" height="23.66" fill="#A5A5A5"/>
+<text x="330.62" y="277" text-anchor="middle" font-size="14" font-weight="bold" fill="#000000">DS5</text>
+<rect x="369.73" y="117.95" width="12.23" height="137.05" fill="#4472C4"/>
+<rect x="383.16" y="117.95" width="12.23" height="137.05" fill="#ED7D31"/>
+<rect x="396.59" y="233.04" width="12.23" height="21.96" fill="#A5A5A5"/>
+<text x="389.88" y="277" text-anchor="middle" font-size="14" font-weight="bold" fill="#000000">DS6</text>
+<rect x="428.98" y="131.55" width="12.23" height="123.45" fill="#4472C4"/>
+<rect x="442.41" y="131.55" width="12.23" height="123.45" fill="#ED7D31"/>
+<rect x="455.84" y="215.54" width="12.23" height="39.46" fill="#A5A5A5"/>
+<text x="449.12" y="277" text-anchor="middle" font-size="14" font-weight="bold" fill="#000000">DS7</text>
+<rect x="488.23" y="156.45" width="12.23" height="98.55" fill="#4472C4"/>
+<rect x="501.66" y="156.45" width="12.23" height="98.55" fill="#ED7D31"/>
+<rect x="515.09" y="232.24" width="12.23" height="22.76" fill="#A5A5A5"/>
+<text x="508.38" y="277" text-anchor="middle" font-size="14" font-weight="bold" fill="#000000">DS8</text>
+<rect x="64" y="50" width="474" height="205" fill="none" stroke="#8C8C8C" stroke-width="1.2"/>
+<polyline fill="none" stroke="#FFC000" stroke-width="2.2" points="93.62,50.00 152.88,50.00 212.12,50.00 271.38,50.00 330.62,50.00 389.88,50.00 449.12,50.00 508.38,50.00"/>
+<circle cx="93.62" cy="50.00" r="3.8" fill="#FFC000"/>
+<circle cx="152.88" cy="50.00" r="3.8" fill="#FFC000"/>
+<circle cx="212.12" cy="50.00" r="3.8" fill="#FFC000"/>
+<circle cx="271.38" cy="50.00" r="3.8" fill="#FFC000"/>
+<circle cx="330.62" cy="50.00" r="3.8" fill="#FFC000"/>
+<circle cx="389.88" cy="50.00" r="3.8" fill="#FFC000"/>
+<circle cx="449.12" cy="50.00" r="3.8" fill="#FFC000"/>
+<circle cx="508.38" cy="50.00" r="3.8" fill="#FFC000"/>
+<polyline fill="none" stroke="#5B9BD5" stroke-width="2.2" points="93.62,50.00 152.88,50.00 212.12,50.00 271.38,50.00 330.62,50.00 389.88,50.00 449.12,50.00 508.38,50.00"/>
+<circle cx="93.62" cy="50.00" r="3.8" fill="#5B9BD5"/>
+<text x="100.62" y="65.00" text-anchor="start" font-size="12" font-weight="bold" fill="#000000">32</text>
+<circle cx="152.88" cy="50.00" r="3.8" fill="#5B9BD5"/>
+<text x="159.88" y="65.00" text-anchor="start" font-size="12" font-weight="bold" fill="#000000">32</text>
+<circle cx="212.12" cy="50.00" r="3.8" fill="#5B9BD5"/>
+<text x="219.12" y="65.00" text-anchor="start" font-size="12" font-weight="bold" fill="#000000">32</text>
+<circle cx="271.38" cy="50.00" r="3.8" fill="#5B9BD5"/>
+<text x="278.38" y="65.00" text-anchor="start" font-size="12" font-weight="bold" fill="#000000">32</text>
+<circle cx="330.62" cy="50.00" r="3.8" fill="#5B9BD5"/>
+<text x="337.62" y="65.00" text-anchor="start" font-size="12" font-weight="bold" fill="#000000">32</text>
+<circle cx="389.88" cy="50.00" r="3.8" fill="#5B9BD5"/>
+<text x="396.88" y="65.00" text-anchor="start" font-size="12" font-weight="bold" fill="#000000">32</text>
+<circle cx="449.12" cy="50.00" r="3.8" fill="#5B9BD5"/>
+<text x="456.12" y="65.00" text-anchor="start" font-size="12" font-weight="bold" fill="#000000">32</text>
+<circle cx="508.38" cy="50.00" r="3.8" fill="#5B9BD5"/>
+<text x="515.38" y="65.00" text-anchor="start" font-size="12" font-weight="bold" fill="#000000">32</text>
+</svg>

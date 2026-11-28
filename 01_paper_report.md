@@ -172,4 +172,21 @@ $$Cs_v = N1_v + N2_v \quad \text{(Eq. 7)}$$
 2. **多 DBC 下的初始存取埠位置**：驗證 Figure 2 時可發現，若每個 DBC 的 access port 初始對齊於 `0x0`，PT2（`[f,a,b,c,d,e]`）首次存取 `a`（位置 `0x1`）計入 1 次 shift，總計正好為 46 shifts（與論文 Figure 2(e) 完全吻合）。
 3. **Eq. 8 的邊界存取項**：論文 Eq. 8 的求和索引寫為 $i=1 \dots |AS|-1$（中間三元組），但若目標變數 $v$ 恰好出現在序列最開頭（$i=0$）或最結尾（$i=|AS|-1$），移除 $v$ 亦會消除端點相鄰移位距離 $|Pos_v - Pos_{AS_1}|$ 或 $|Pos_{AS_{-2}} - Pos_v|$，程式實作時需一併計入以確保 $Cs_v$ 精確等於 Eq. 6。
 4. **SSM 的運算複雜度**：若存取序列長度達 $2.7 \times 10^6$ 且需迭代 256 次，單純每輪掃描 $O(|V| \cdot |AS|)$ 會極為耗時。實作上可於每輪僅做**單次線性掃描 $O(|AS|)$** 同時累計所有變數的 $N1_v$，並利用前綴和／差分陣列（Fenwick Tree / Prefix Sum）在 $O(|AS| + |V|)$ 內一次算出所有變數的 $N2_v$，速度可提升數百倍！
-5. **MiBench 與 DS1~DS8 的對應順序**：論文列舉了 8 個 MiBench 程式（`fft, jpeg, susan, stringsearch, qsort, sha, patricia, dijkstra`）並記為 DS1~DS8，但未明確說明各程式使用的輸入規模（small/large）與確切編譯選項，因此實測 Trace 長度與變數數會隨輸入檔與編譯最佳化等級（`-O0` / `-O2`）略有差異。
+5. **MiBench 與 DS1~DS8 的對應順序與變數密度**：論文列舉了 8 個 MiBench 程式（`fft, jpeg, susan, stringsearch, qsort, sha, patricia, dijkstra`）並記為 DS1~DS8，但未明確說明各程式使用的輸入規模（small/large）與確切編譯選項，實測變數數與存取序列長度會隨架構（ARM64 vs x86-64）及追蹤工具（Valgrind vs Intel Pin）而略有差異。
+
+## 6. 本專案實測復現結果摘要（MiBench 8 程式）
+
+本專案已透過 [repro/run_repro.py](repro/run_repro.py) 完成所有論文範例（Figure 2–5）100% 數值驗證，並使用原生 Valgrind Lackey 擷取 8 個真實 MiBench 程式（各 94,041–200,000 筆記憶體存取，8,540–15,166 個變數）完成模擬，結果存於 [repro/results_mibench/](repro/results_mibench/)：
+
+| 實驗項目 | 對照組 | 論文平均降幅 | 本專案實測平均降幅 | 趨勢一致性 |
+| :--- | :--- | :---: | :---: | :--- |
+| **Exp 1 (Fig 6)** Pure RTM 擺放 | BGP vs. FCFS | 60.47% | **79.32%** | 完全一致（8/8 程式皆為 `BGP < SR < SOA < FCFS`） |
+| **Exp 1 (Fig 6)** Pure RTM 擺放 | BGP vs. SOA | 51.48% | **52.13%** | 高度吻合（差距僅 0.65%） |
+| **Exp 1 (Fig 6)** Pure RTM 擺放 | BGP vs. SR | 17.64% | **21.80%** | 高度吻合 |
+| **Exp 2 (Fig 7)** Hybrid SPM | SSM vs. FCFS (Shifts) | 91.10% | **91.05%** | 幾乎一致（差距 0.05%） |
+| **Exp 2 (Fig 7)** Hybrid SPM | SSM vs. WA (Shifts) | 78.61% | **78.48%** | 幾乎一致（差距 0.13%） |
+| **Exp 2 (Fig 7)** Hybrid SPM | SSM vs. LMR (Shifts) | 30.26% | **36.57%** | 一致（Latency -30.58%、Energy -33.06%） |
+| **Exp 2 (Fig 7)** Hybrid SPM | SSM vs. LWSR (Shifts) | 22.12% | **7.58%** | 方向一致（Latency -6.69%、Energy -6.95%） |
+| **Exp 3 (Fig 8)** 組合最佳化 | SG+BGP+SSM vs. AVG+BGP | 最佳 | **69.01%** | 8/8 程式皆大幅降低 Shift |
+
+- **SG 的 DBC 節省退化現象實證**：在本次 200k 存取擷取中，8 個 MiBench 程式的相異變數數皆介於 8,540–15,166（超過總容量 16,384 的一半），使得每個 DBC 的平均分配數 $\lceil |V|/32 \rceil > 256$、$\lfloor 512 / \text{segment\_cap} \rfloor = 1$，因此 SG 依演算法設計自然退化為每 DBC 1 段（32 個 DBC），與論文第 5.2 節所述 DS7/DS8 退化行為完全相符；若使用變數數較少（如 2,000–6,000）的 Trace 區段，SG 即可顯著節省 DBC 數量。

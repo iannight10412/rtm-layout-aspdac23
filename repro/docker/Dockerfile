@@ -1,8 +1,10 @@
-# Cross-platform x86-64 Linux environment for Intel Pin + MiBench trace collection.
-# Works on macOS (Apple Silicon via Rosetta / Intel), Linux (x86-64 / ARM64), and Windows (Docker Desktop).
-# Build from repro/ directory:
-#   docker build --platform linux/amd64 -t rtm-asdac23-env -f docker/Dockerfile .
-FROM --platform=linux/amd64 ubuntu:22.04
+# Native cross-platform Ubuntu 22.04 container for MiBench memory trace collection.
+# Runs natively on:
+#   - macOS Apple Silicon (linux/arm64)
+#   - macOS Intel / Windows / Linux (linux/amd64)
+# Uses Valgrind Lackey (--tool=lackey --trace-mem=yes) by default so it works
+# reliably on all architectures without Rosetta 2 / Intel Pin incompatibility.
+FROM ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -13,24 +15,16 @@ RUN apt-get update && apt-get install -y \
     make \
     git \
     python3 \
-    wget \
-    ca-certificates \
+    valgrind \
+    file \
     dos2unix \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt
 
 # Clone MiBench open-source repository
 RUN git clone https://github.com/embecosm/mibench.git /opt/mibench
-
-# Place Intel Pin Linux tar.gz in repro/docker/pin-linux.tar.gz before building
-COPY docker/pin-linux.tar.gz /tmp/pin-linux.tar.gz
-RUN mkdir -p /opt/pin && \
-    tar -xzf /tmp/pin-linux.tar.gz -C /opt/pin --strip-components=1 && \
-    rm -f /tmp/pin-linux.tar.gz
-
-ENV PIN_ROOT=/opt/pin
-ENV PATH="/opt/pin:${PATH}"
 
 WORKDIR /workspace
 CMD ["/bin/bash"]
