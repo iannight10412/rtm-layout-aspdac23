@@ -1,0 +1,25 @@
+{
+  "architecture": {
+    "num_dbcs": 32,
+    "tapes_per_dbc": 64,
+    "domains_per_tape": 512,
+    "variable_bytes": 8,
+    "sram_bytes": 2048,
+    "sram_capacity_vars": 256
+  },
+  "timing_ns": {
+    "rtm_read_ns": 1.2,
+    "rtm_write_ns": 2.4,
+    "rtm_shift_ns": 1.0,
+    "sram_read_ns": 0.5,
+    "sram_write_ns": 0.5
+  },
+  "energy_nj": {
+    "rtm_read_nj": 0.04,
+    "rtm_write_nj": 0.12,
+    "rtm_shift_nj": 0.06,
+    "sram_read_nj": 0.015,
+    "sram_write_nj": 0.015
+  },
+  "notes": "Capacity parameters match Section 5.1 of Hui et al. (ASPDAC '23). Timing and energy constants are configurable defaults because the 6-page paper omits the exact hardware latency/energy table; calibrate with NVSim/DESTINY if needed."
+}
