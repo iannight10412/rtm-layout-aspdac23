@@ -1,0 +1,19 @@
+services:
+  pin-env:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: rtm-asdac23-env
+    platform: linux/amd64
+    working_dir: /workspace
+    volumes:
+      - ../traces:/workspace/traces
+      - ../pintool:/workspace/pintool
+      - ../scripts:/workspace/scripts
+    environment:
+      - PIN_ROOT=/opt/pin
+      - MIBENCH_DIR=/opt/mibench
+      - OUT_DIR=/workspace/traces
+      - MAX_ACCESSES=2800000
+    stdin_open: true
+    tty: true

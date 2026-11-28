@@ -309,13 +309,22 @@ def run_all_experiments(
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    default_out = os.path.join(script_dir, "results")
+
     parser = argparse.ArgumentParser(description="ASPDAC '23 RTM Data Layout Experiment Runner")
     parser.add_argument("--synthetic", action="store_true", help="Run built-in synthetic DS1..DS8 benchmarks")
     parser.add_argument("--scale", type=float, default=0.25, help="Scale factor for synthetic benchmark size (default: 0.25 for fast local run; use 1.0 for full 16384-var scale)")
     parser.add_argument("--trace-dir", type=str, default=None, help="Directory containing Intel Pin *.trace files")
     parser.add_argument("--max-accesses", type=int, default=None, help="Optional cap on memory accesses per trace file")
     parser.add_argument("--hw-params", type=str, default=None, help="Path to hw_params.json")
-    parser.add_argument("--output-dir", type=str, default="repro/results", help="Directory to save CSVs and SVG charts")
+    parser.add_argument("--output-dir", type=str, default=default_out, help="Directory to save CSVs and SVG charts")
     args = parser.parse_args()
 
     hw_params = load_hw_params(args.hw_params)
