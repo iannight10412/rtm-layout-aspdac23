@@ -395,7 +395,7 @@ def plot_all_from_dir(results_dir: str) -> None:
         print(f"Generated {out6}")
     if os.path.exists(f7):
         out7 = os.path.join(results_dir, "fig7_shrinking.svg")
-        plot_figure_7(f7, out7, clip_outliers=True)
+        plot_figure_7(f7, out7, clip_outliers=False)
         print(f"Generated {out7}")
     if os.path.exists(f8):
         out8 = os.path.join(results_dir, "fig8_combined.svg")

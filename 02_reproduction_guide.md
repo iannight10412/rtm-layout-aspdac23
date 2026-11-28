@@ -5,8 +5,8 @@
 ## 1. 專案檔案結構總覽
 
 ```text
-/Users/sun92122/Documents/SS/final/
-├── .gitignore                        # 忽略大型 .trace、Intel Pin 壓縮檔、合成暫存與快取
+rtm-layout-aspdac23/
+├── .gitignore                        # 忽略大型 .trace、Intel Pin 壓縮檔、論文 PDF、合成暫存與快取
 ├── .gitattributes                    # 統一跨平台 LF 換行符號（避免 Windows 執行容器腳本報錯）
 ├── 3566097.3567854.pdf               # 原始論文 PDF
 ├── 01_paper_report.md                # 論文深度解析報告（含實測復現數據對照）
