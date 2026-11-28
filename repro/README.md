@@ -1,15 +1,15 @@
 # 跨平台使用說明（macOS / Linux / Windows）
 
-本目錄包含 ASPDAC '23 論文 *Optimizing Data Layout for Racetrack Memory in Embedded Systems*（[DOI: 10.1145/3566097.3567854](https://doi.org/10.1145/3566097.3567854)）的完整實驗復現程式。
+本目錄包含 ASPDAC '23 論文 _Optimizing Data Layout for Racetrack Memory in Embedded Systems_（[DOI: 10.1145/3566097.3567854](https://doi.org/10.1145/3566097.3567854)）的完整實驗復現程式。
 
 所有模擬器、驗證腳本與統一啟動器（`run_repro.py`）皆以 **純 Python 3 標準函式庫** 撰寫（零第三方套件相依），並已針對 **macOS、Linux、Windows** 處理路徑分隔符號、終端機編碼與容器換行符號（CRLF/LF）差異。
 
 ## 1. 系統需求
 
-| 功能模組 | 必要條件 | 支援平台 |
-| :--- | :--- | :--- |
-| **論文範例驗證 & 模擬器實驗**（`verify` / `synthetic` / `traces`） | Python 3.8 以上（不需 `pip install` 任何套件） | macOS（Apple Silicon / Intel）、Linux（x86-64 / ARM64）、Windows 10/11 |
-| **真實 MiBench Trace 擷取**（`docker-build` / `docker-collect`） | Docker Desktop（Mac / Windows）或 Docker Engine（Linux） | macOS（含 Apple Silicon 原生 ARM64）、Linux、Windows（WSL2 後端） |
+| 功能模組                                                           | 必要條件                                                 | 支援平台                                                               |
+| :----------------------------------------------------------------- | :------------------------------------------------------- | :--------------------------------------------------------------------- |
+| **論文範例驗證 & 模擬器實驗**（`verify` / `synthetic` / `traces`） | Python 3.8 以上（不需 `pip install` 任何套件）           | macOS（Apple Silicon / Intel）、Linux（x86-64 / ARM64）、Windows 10/11 |
+| **真實 MiBench Trace 擷取**（`docker-build` / `docker-collect`）   | Docker Desktop（Mac / Windows）或 Docker Engine（Linux） | macOS（含 Apple Silicon 原生 ARM64）、Linux、Windows（WSL2 後端）      |
 
 ## 2. 各作業系統快速開始
 
@@ -30,7 +30,7 @@ python3 repro/run_repro.py synthetic --scale 0.25
 
 ### Windows 10 / 11（PowerShell 或命令提示字元 CMD）
 
-Windows 建議使用 `py -3` 或 `python`（若尚未安裝，請從 [Python 官網](https://www.python.org/downloads/windows/) 安裝並勾選 *Add Python to PATH*）：
+Windows 建議使用 `py -3` 或 `python`（若尚未安裝，請從 [Python 官網](https://www.python.org/downloads/windows/) 安裝並勾選 _Add Python to PATH_）：
 
 ```powershell
 # 1. 檢查本機環境與 Docker 狀態
@@ -50,6 +50,7 @@ py -3 repro\run_repro.py synthetic --scale 0.25
 ### 一鍵建置、擷取與執行模擬
 
 **macOS / Linux：**
+
 ```bash
 # 1. 建置原生架構容器（自動安裝 Valgrind 與下載 MiBench）
 python3 repro/run_repro.py docker-build
@@ -66,6 +67,7 @@ python3 repro/run_repro.py traces
 ```
 
 **Windows（PowerShell / CMD）：**
+
 ```powershell
 py -3 repro\run_repro.py docker-build
 py -3 repro\run_repro.py docker-collect --max-accesses 200000
@@ -78,14 +80,14 @@ py -3 repro\run_repro.py traces
 
 ## 4. `run_repro.py` 指令一覽
 
-| 子指令 | 常用參數 | 說明 |
-| :--- | :--- | :--- |
-| `check-env` | （無） | 檢查作業系統、CPU 架構、Python 與 Docker 狀態 |
-| `verify` | （無） | 驗證論文 Figure 2、3、4、5 之精確 Shift 數、DBC 數與 Eq. 7–10 公式 |
-| `synthetic` | `--scale 0.25`、`--output-dir`、`--hw-params` | 執行內建 8 組合成基準測試（DS1~DS8），產出 Figure 6~8 的 CSV 與 SVG |
-| `docker-build` | `--backend valgrind\|pin` | 建置 MiBench Trace 擷取映像檔（預設原生 `valgrind`） |
-| `docker-collect` | `--backend valgrind\|pin`、`--max-accesses 200000` | 啟動容器編譯 MiBench 並擷取 8 份 `.trace` 檔至 `repro/traces/` |
-| `traces` | `--trace-dir`、`--max-accesses`、`--output-dir`、`--hw-params` | 讀取指定目錄中的 `*.trace` 執行完整實驗 |
+| 子指令           | 常用參數                                                       | 說明                                                                |
+| :--------------- | :------------------------------------------------------------- | :------------------------------------------------------------------ |
+| `check-env`      | （無）                                                         | 檢查作業系統、CPU 架構、Python 與 Docker 狀態                       |
+| `verify`         | （無）                                                         | 驗證論文 Figure 2、3、4、5 之精確 Shift 數、DBC 數與 Eq. 7–10 公式  |
+| `synthetic`      | `--scale 0.25`、`--output-dir`、`--hw-params`                  | 執行內建 8 組合成基準測試（DS1~DS8），產出 Figure 6~8 的 CSV 與 SVG |
+| `docker-build`   | `--backend valgrind\|pin`                                      | 建置 MiBench Trace 擷取映像檔（預設原生 `valgrind`）                |
+| `docker-collect` | `--backend valgrind\|pin`、`--max-accesses 200000`             | 啟動容器編譯 MiBench 並擷取 8 份 `.trace` 檔至 `repro/traces/`      |
+| `traces`         | `--trace-dir`、`--max-accesses`、`--output-dir`、`--hw-params` | 讀取指定目錄中的 `*.trace` 執行完整實驗                             |
 
 ## 5. 自訂硬體參數與輸出結果
 

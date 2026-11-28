@@ -1,6 +1,6 @@
 # 論文實驗復現指南：環境架設、實驗方法與預期結果
 
-本文件針對 Peng Hui 等人發表於 ASPDAC '23 之論文 *Optimizing Data Layout for Racetrack Memory in Embedded Systems*（[DOI: 10.1145/3566097.3567854](https://doi.org/10.1145/3566097.3567854)），提供跨平台（macOS、Linux、Windows）的實驗環境架設、記憶體追蹤擷取、模擬器執行流程與實測結果對照。
+本文件針對 Peng Hui 等人發表於 ASPDAC '23 之論文 _Optimizing Data Layout for Racetrack Memory in Embedded Systems_（[DOI: 10.1145/3566097.3567854](https://doi.org/10.1145/3566097.3567854)），提供跨平台（macOS、Linux、Windows）的實驗環境架設、記憶體追蹤擷取、模擬器執行流程與實測結果對照。
 
 ## 1. 專案檔案結構總覽
 
@@ -35,11 +35,11 @@ rtm-layout-aspdac23/
 
 ### 2.1 雙階段架構與追蹤後端設計
 
-| 階段 | 任務內容 | 執行環境 | 說明 |
-| :--- | :--- | :--- | :--- |
-| **階段 A：演算法模擬與繪圖** | `verify`、`synthetic`、`traces`、`plot_paper_figures.py` | **macOS / Linux / Windows 本機原生執行** | 全程使用 Python 3 標準函式庫撰寫（零第三方套件），直接產出 CSV 與論文風格 SVG 圖表。 |
-| **階段 B：MiBench Trace 擷取（預設）** | 使用 **Valgrind Lackey**（`--tool=lackey --trace-mem=yes`）擷取 [MiBench](https://github.com/embecosm/mibench) 記憶體讀寫 | **Docker（原生架構）** | 原生支援 Apple Silicon (`arm64`)、Intel Mac、Linux 與 Windows，不需額外下載專有軟體，且避開 Apple Silicon Rosetta 2 執行 Intel Pin 4.x 時 `IsApp64Bit()` 斷言失敗的問題。 |
-| **階段 B（選用）：Intel Pin 後端** | 使用 [Intel Pin](https://en.wikipedia.org/wiki/Pin_(computer_program)) + `rtm_memtrace.cpp` | **原生 x86-64 Linux / Windows Docker** | 需自行下載 Linux x86-64 版 Pin 存為 `repro/docker/pin-linux.tar.gz`，並加上 `--backend pin`。 |
+| 階段                                   | 任務內容                                                                                                                  | 執行環境                                 | 說明                                                                                                                                                                      |
+| :------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **階段 A：演算法模擬與繪圖**           | `verify`、`synthetic`、`traces`、`plot_paper_figures.py`                                                                  | **macOS / Linux / Windows 本機原生執行** | 全程使用 Python 3 標準函式庫撰寫（零第三方套件），直接產出 CSV 與論文風格 SVG 圖表。                                                                                      |
+| **階段 B：MiBench Trace 擷取（預設）** | 使用 **Valgrind Lackey**（`--tool=lackey --trace-mem=yes`）擷取 [MiBench](https://github.com/embecosm/mibench) 記憶體讀寫 | **Docker（原生架構）**                   | 原生支援 Apple Silicon (`arm64`)、Intel Mac、Linux 與 Windows，不需額外下載專有軟體，且避開 Apple Silicon Rosetta 2 執行 Intel Pin 4.x 時 `IsApp64Bit()` 斷言失敗的問題。 |
+| **階段 B（選用）：Intel Pin 後端**     | 使用 [Intel Pin](<https://en.wikipedia.org/wiki/Pin_(computer_program)>) + `rtm_memtrace.cpp`                             | **原生 x86-64 Linux / Windows Docker**   | 需自行下載 Linux x86-64 版 Pin 存為 `repro/docker/pin-linux.tar.gz`，並加上 `--backend pin`。                                                                             |
 
 ### 2.2 一鍵操作步驟
 
@@ -65,6 +65,7 @@ python3 repro/run_repro.py traces
 > 若只想在尚未建置容器前快速測試流程，可執行 `python3 repro/run_repro.py synthetic --scale 0.25` 使用合成測試資料驗證；若已調整過 CSV 或繪圖樣式，可單獨執行 `python3 repro/plot_paper_figures.py repro/results_mibench` 瞬間重繪圖表。
 
 ### 2.3 實作過程已解決的環境相容問題
+
 - **MiBench 預編譯舊執行檔**：`embecosm/mibench` 內含早期非 64-bit 預編譯執行檔，`collect_mibench_traces.sh` 會在編譯前強制清除舊執行檔與 `.o` 檔並以原生 `gcc -O2 -fcommon -w` 重編。
 - **Ubuntu 22.04 缺少 `<rpc/rpc.h>`**：`DS7_patricia` 的 `patricia_test.c` 引用了已從 glibc 移除的舊標頭檔，腳本已在編譯前自動移除該行，8 個 MiBench 程式皆可正常編譯。
 - **Docker Desktop Valgrind 啟動卡頓**：腳本自動設定 `ulimit -n 1024` 避免預設高檔案描述符上限造成 Valgrind 啟動緩慢，並以 `dos2unix` 處理 Windows CRLF 換行符號。
@@ -72,11 +73,13 @@ python3 repro/run_repro.py traces
 ## 3. 實驗方法與模擬器實作細節
 
 ### 3.1 Trace 前處理與硬體參數（`repro/hw_params.json`）
+
 - **8-byte 變數映射**：將 `R 0x<addr>` / `W 0x<addr>` 位址右移 3 bits（`addr >> 3`）對應為離散變數編號 $v \in V$（對應論文 Section 5.1 每變數 8 bytes）。
 - **硬體容量設定（完全對齊論文）**：32 個 DBC × 64 條 tape × 512 bits/tape（每 DBC 512 變數、總計 16,384 變數 = 128 KB）；Hybrid SPM 含 2,048 bytes SRAM（256 變數）。
 - **延遲與能耗設定**：原論文未公開 $T_r, T_w, T_s, E_r, E_w, E_s$ 數值表，因此全數外置於 [repro/hw_params.json](repro/hw_params.json)，可依 NVSim / DESTINY 數據隨時校準。
 
 ### 3.2 四組實驗設計與加速實作
+
 - **Exp 0（`verify_paper_examples.py`）**：精確核對論文 Figure 2、3、4、5。
 - **Exp 1（Figure 6）**：Pure RTM 比較 `FCFS`、`SOA`、`SR`、`BGP`。
 - **Exp 2（Figure 7）**：Hybrid SPM 比較 `FCFS`（無 SRAM）、`WA`、`LMR`、`LWSR`、`SSM` 之 shifts、latency (ns) 與 energy (nJ)。
@@ -86,6 +89,7 @@ python3 repro/run_repro.py traces
 ## 4. 驗收標準與本專案實測結果（`repro/results_mibench/`）
 
 ### 4.1 論文範例精確驗收（全部 PASS）
+
 - **Figure 2**：FCFS = 53、SR = 53、BGP = 46 shifts（起始存取埠於 `0x0`）。
 - **Figure 3**：Fill = 64 shifts / 2 DBCs、Average = 37 shifts / 4 DBCs、SG = 31 shifts / 3 DBCs（分組與論文完全相同）。
 - **Figure 4**：Original = 25、LWSR（移出 `g`）= 22、SSM（移出 `j`）= 19 shifts。
@@ -93,15 +97,15 @@ python3 repro/run_repro.py traces
 
 ### 4.2 真實 MiBench 8 程式實測結果對照（200k 存取上限）
 
-| 指標 | 對照組 | 論文報告平均降幅 | 本專案實測平均降幅 | 產出圖表 |
-| :--- | :--- | :---: | :---: | :--- |
-| **Pure RTM Shifts** | BGP vs. FCFS | 60.47% | **79.32%** | [fig6_placement.svg](repro/results_mibench/fig6_placement.svg) |
-| **Pure RTM Shifts** | BGP vs. SOA | 51.48% | **52.13%** | [fig6_placement.svg](repro/results_mibench/fig6_placement.svg) |
-| **Pure RTM Shifts** | BGP vs. SR | 17.64% | **21.80%** | [fig6_placement.svg](repro/results_mibench/fig6_placement.svg) |
-| **Hybrid SPM Shifts** | SSM vs. FCFS | 91.10% | **91.05%** | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
-| **Hybrid SPM Shifts** | SSM vs. WA | 78.61% | **78.48%** | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
-| **Hybrid SPM Shifts** | SSM vs. LMR | 30.26% | **36.57%** | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
-| **Hybrid SPM Shifts** | SSM vs. LWSR | 22.12% | **7.58%** | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
-| **Combined Shifts** | SG+BGP+SSM vs. AVG+BGP | 最佳 | **69.01%** | [fig8_combined.svg](repro/results_mibench/fig8_combined.svg) |
+| 指標                  | 對照組                 | 論文報告平均降幅 | 本專案實測平均降幅 | 產出圖表                                                       |
+| :-------------------- | :--------------------- | :--------------: | :----------------: | :------------------------------------------------------------- |
+| **Pure RTM Shifts**   | BGP vs. FCFS           |      60.47%      |     **79.32%**     | [fig6_placement.svg](repro/results_mibench/fig6_placement.svg) |
+| **Pure RTM Shifts**   | BGP vs. SOA            |      51.48%      |     **52.13%**     | [fig6_placement.svg](repro/results_mibench/fig6_placement.svg) |
+| **Pure RTM Shifts**   | BGP vs. SR             |      17.64%      |     **21.80%**     | [fig6_placement.svg](repro/results_mibench/fig6_placement.svg) |
+| **Hybrid SPM Shifts** | SSM vs. FCFS           |      91.10%      |     **91.05%**     | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
+| **Hybrid SPM Shifts** | SSM vs. WA             |      78.61%      |     **78.48%**     | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
+| **Hybrid SPM Shifts** | SSM vs. LMR            |      30.26%      |     **36.57%**     | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
+| **Hybrid SPM Shifts** | SSM vs. LWSR           |      22.12%      |     **7.58%**      | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
+| **Combined Shifts**   | SG+BGP+SSM vs. AVG+BGP |       最佳       |     **69.01%**     | [fig8_combined.svg](repro/results_mibench/fig8_combined.svg)   |
 
 - **關於 Figure 8 的 `#DBCs`**：在 200k 筆 Valgrind Trace 中，8 個 MiBench 程式的相異變數數皆為 8,540–15,166（超過總容量 16,384 的一半），每 DBC 平均需承載超過 256 個變數，因此 SG 依設計退化為 1 segment/DBC（32 DBCs），符合論文對高容量占用程式（如 DS7、DS8）之理論分析。若欲觀察 SG 顯著節省 DBC 的情境，可縮小 `--max-accesses`（使相異變數數落於 2,000–6,000）或調整 `hw_params.json` 中的 `domains_per_tape` 再重跑實驗。
