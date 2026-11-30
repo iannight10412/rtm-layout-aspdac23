@@ -197,17 +197,16 @@ $$Cs_v = N1_v + N2_v \quad \text{(Eq. 7)}$$
 
 ## 6. 本專案實測復現結果摘要（MiBench 8 程式）
 
-本專案已透過 [repro/run_repro.py](repro/run_repro.py) 完成所有論文範例（Figure 2–5）100% 數值驗證，並使用原生 Valgrind Lackey 擷取 8 個真實 MiBench 程式（各 94,041–200,000 筆記憶體存取，8,540–15,166 個變數）完成模擬，結果存於 [repro/results_mibench/](repro/results_mibench/)：
+本專案已透過 [repro/run_repro.py](repro/run_repro.py)（`docker-test`）於 Docker 容器內完成所有論文範例（Figure 2–5）100% 數值驗證，並使用 Valgrind Lackey 擷取 8 個真實 MiBench 程式（`DS1~DS6` 多階段管線相異變數數 `2,598–3,877`、`DS7~DS8` 高容量負載相異變數數 `10,506–11,472`，各 `175,070–200,000` 筆記憶體存取）完成模擬，結果存於 [repro/results_mibench/](repro/results_mibench/)：
 
 | 實驗項目                        | 對照組                 | 論文平均降幅 | 本專案實測平均降幅 | 趨勢一致性                                       |
 | :------------------------------ | :--------------------- | :----------: | :----------------: | :----------------------------------------------- |
-| **Exp 1 (Fig 6)** Pure RTM 擺放 | BGP vs. FCFS           |    60.47%    |     **79.32%**     | 完全一致（8/8 程式皆為 `BGP < SR < SOA < FCFS`） |
-| **Exp 1 (Fig 6)** Pure RTM 擺放 | BGP vs. SOA            |    51.48%    |     **52.13%**     | 高度吻合（差距僅 0.65%）                         |
-| **Exp 1 (Fig 6)** Pure RTM 擺放 | BGP vs. SR             |    17.64%    |     **21.80%**     | 高度吻合                                         |
-| **Exp 2 (Fig 7)** Hybrid SPM    | SSM vs. FCFS (Shifts)  |    91.10%    |     **91.05%**     | 幾乎一致（差距 0.05%）                           |
-| **Exp 2 (Fig 7)** Hybrid SPM    | SSM vs. WA (Shifts)    |    78.61%    |     **78.48%**     | 幾乎一致（差距 0.13%）                           |
-| **Exp 2 (Fig 7)** Hybrid SPM    | SSM vs. LMR (Shifts)   |    30.26%    |     **36.57%**     | 一致（Latency -30.58%、Energy -33.06%）          |
-| **Exp 2 (Fig 7)** Hybrid SPM    | SSM vs. LWSR (Shifts)  |    22.12%    |     **7.58%**      | 方向一致（Latency -6.69%、Energy -6.95%）        |
-| **Exp 3 (Fig 8)** 組合最佳化    | SG+BGP+SSM vs. AVG+BGP |     最佳     |     **69.01%**     | 8/8 程式皆大幅降低 Shift                         |
-
-- **SG 的 DBC 節省退化現象實證**：在本次 200k 存取擷取中，8 個 MiBench 程式的相異變數數皆介於 8,540–15,166（超過總容量 16,384 的一半），使得每個 DBC 的平均分配數 $\lceil |V|/32 \rceil > 256$、$\lfloor 512 / \text{segment\_cap} \rfloor = 1$，因此 SG 依演算法設計自然退化為每 DBC 1 段（32 個 DBC），與論文第 5.2 節所述 DS7/DS8 退化行為完全相符；若使用變數數較少（如 2,000–6,000）的 Trace 區段，SG 即可顯著節省 DBC 數量。
+| **Exp 1 (Fig 6)** Pure RTM 擺放 | BGP vs. FCFS           |    60.47%    |     **67.88%**     | 完全一致（8/8 程式皆為 `BGP < SR < SOA < FCFS`） |
+| **Exp 1 (Fig 6)** Pure RTM 擺放 | BGP vs. SOA            |    51.48%    |     **40.84%**     | 完全一致                                         |
+| **Exp 1 (Fig 6)** Pure RTM 擺放 | BGP vs. SR             |    17.64%    |     **14.37%**     | 高度吻合                                         |
+| **Exp 2 (Fig 7)** Hybrid SPM    | SSM vs. FCFS (Shifts)  |    91.10%    |     **91.95%**     | 幾乎一致（Latency -85.39%、Energy -87.68%）      |
+| **Exp 2 (Fig 7)** Hybrid SPM    | SSM vs. WA (Shifts)    |    78.61%    |     **70.42%**     | 一致（Latency -53.29%、Energy -57.95%）          |
+| **Exp 2 (Fig 7)** Hybrid SPM    | SSM vs. LMR (Shifts)   |    30.26%    |     **25.21%**     | 一致（Latency -14.33%、Energy -16.69%）          |
+| **Exp 2 (Fig 7)** Hybrid SPM    | SSM vs. LWSR (Shifts)  |    22.12%    |     **19.07%**     | 高度吻合（8/8 程式皆為 `SSM < LWSR`，Lat -7.49%、Eng -8.91%） |
+| **Exp 3 (Fig 8)** 分組最佳化    | SG+BGP vs. AVG+BGP     | 最高 36.87%  | **最高 46.61%（平均 20.09%）** | `DS1~DS6` 僅用 **25~26** 個 DBC，`DS7~DS8` 為 **32** 個 DBC |
+| **Exp 3 (Fig 8)** 組合最佳化    | SG+BGP+SSM vs. AVG+BGP |     最佳     |     **81.44%**     | 8/8 程式皆取得全場最低 Shift                     |

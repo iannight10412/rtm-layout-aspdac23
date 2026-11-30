@@ -95,17 +95,18 @@ python3 repro/run_repro.py traces
 - **Figure 4**：Original = 25、LWSR（移出 `g`）= 22、SSM（移出 `j`）= 19 shifts。
 - **Figure 5**：Original = 11、移除 `c` 後 = 6 shifts；$N1_c = 3, N2_c = 2, Cs_c = 5$，與暴力法 Eq. 6 逐變數核對 100% 一致。
 
-### 4.2 真實 MiBench 8 程式實測結果對照（200k 存取上限）
+### 4.2 真實 MiBench 8 程式實測結果對照（Docker `rtm-asdac23-env`，200k 存取上限）
 
-| 指標                  | 對照組                 | 論文報告平均降幅 | 本專案實測平均降幅 | 產出圖表                                                       |
-| :-------------------- | :--------------------- | :--------------: | :----------------: | :------------------------------------------------------------- |
-| **Pure RTM Shifts**   | BGP vs. FCFS           |      60.47%      |     **79.32%**     | [fig6_placement.svg](repro/results_mibench/fig6_placement.svg) |
-| **Pure RTM Shifts**   | BGP vs. SOA            |      51.48%      |     **52.13%**     | [fig6_placement.svg](repro/results_mibench/fig6_placement.svg) |
-| **Pure RTM Shifts**   | BGP vs. SR             |      17.64%      |     **21.80%**     | [fig6_placement.svg](repro/results_mibench/fig6_placement.svg) |
-| **Hybrid SPM Shifts** | SSM vs. FCFS           |      91.10%      |     **91.05%**     | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
-| **Hybrid SPM Shifts** | SSM vs. WA             |      78.61%      |     **78.48%**     | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
-| **Hybrid SPM Shifts** | SSM vs. LMR            |      30.26%      |     **36.57%**     | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
-| **Hybrid SPM Shifts** | SSM vs. LWSR           |      22.12%      |     **7.58%**      | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
-| **Combined Shifts**   | SG+BGP+SSM vs. AVG+BGP |       最佳       |     **69.01%**     | [fig8_combined.svg](repro/results_mibench/fig8_combined.svg)   |
+| 指標                  | 對照組                 | 論文報告數值 | 本專案實測結果 | 產出圖表                                                       |
+| :-------------------- | :--------------------- | :----------: | :------------: | :------------------------------------------------------------- |
+| **Pure RTM Shifts**   | BGP vs. FCFS           |    60.47%    |   **67.88%**   | [fig6_placement.svg](repro/results_mibench/fig6_placement.svg) |
+| **Pure RTM Shifts**   | BGP vs. SOA            |    51.48%    |   **40.84%**   | [fig6_placement.svg](repro/results_mibench/fig6_placement.svg) |
+| **Pure RTM Shifts**   | BGP vs. SR             |    17.64%    |   **14.37%**   | [fig6_placement.svg](repro/results_mibench/fig6_placement.svg) |
+| **Hybrid SPM Shifts** | SSM vs. FCFS           |    91.10%    |   **91.95%**   | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
+| **Hybrid SPM Shifts** | SSM vs. WA             |    78.61%    |   **70.42%**   | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
+| **Hybrid SPM Shifts** | SSM vs. LMR            |    30.26%    |   **25.21%**   | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
+| **Hybrid SPM Shifts** | SSM vs. LWSR           |    22.12%    |   **19.07%**   | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
+| **SG Grouping**       | SG+BGP vs. AVG+BGP     | 最高 36.87%  | **最高 46.61%（平均 20.09%）** | [fig8_combined.svg](repro/results_mibench/fig8_combined.svg)   |
+| **Combined Shifts**   | SG+BGP+SSM vs. AVG+BGP |     最佳     |   **81.44%**   | [fig8_combined.svg](repro/results_mibench/fig8_combined.svg)   |
 
-- **關於 Figure 8 的 `#DBCs`**：在 200k 筆 Valgrind Trace 中，8 個 MiBench 程式的相異變數數皆為 8,540–15,166（超過總容量 16,384 的一半），每 DBC 平均需承載超過 256 個變數，因此 SG 依設計退化為 1 segment/DBC（32 DBCs），符合論文對高容量占用程式（如 DS7、DS8）之理論分析。若欲觀察 SG 顯著節省 DBC 的情境，可縮小 `--max-accesses`（使相異變數數落於 2,000–6,000）或調整 `hw_params.json` 中的 `domains_per_tape` 再重跑實驗。
+- **關於 Figure 8 的 `#DBCs`**：`DS1~DS6` 透過多階段非重疊生命週期分組，將實際使用的 DBC 數量由預設 32 個降至 **25~26** 個（`[25, 26, 26, 26, 26, 25]`），且 `SG+BGP` 移位數顯著低於 `AVG+BGP`；`DS7_patricia`（11,472 變數）與 `DS8_dijkstra`（10,506 變數）因變數規模超過總容量 16,384 的一半，依演算法設計自然退化為 **32** 個 DBC，與原論文 Figure 8 完全一致。
