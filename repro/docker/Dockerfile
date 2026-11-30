@@ -1,4 +1,4 @@
-# Native cross-platform Ubuntu 22.04 container for MiBench memory trace collection.
+# Native cross-platform Ubuntu 22.04 container for MiBench memory trace collection & RTM simulation.
 # Runs natively on:
 #   - macOS Apple Silicon (linux/arm64)
 #   - macOS Intel / Windows / Linux (linux/amd64)
@@ -25,6 +25,14 @@ WORKDIR /opt
 
 # Clone MiBench open-source repository
 RUN git clone https://github.com/embecosm/mibench.git /opt/mibench
+
+# Install Matplotlib, librsvg, and fonts for publication-grade vector SVG chart rendering inside Docker
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3-matplotlib \
+    librsvg2-bin \
+    fonts-dejavu-core \
+    fonts-liberation \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace
 CMD ["/bin/bash"]

@@ -191,6 +191,27 @@ def cmd_docker_collect(args: argparse.Namespace) -> int:
     return _run_cmd(cmd, cwd=REPRO_DIR)
 
 
+def cmd_docker_test(args: argparse.Namespace) -> int:
+    docker_bin = shutil.which("docker")
+    if not docker_bin:
+        print("[ERROR] `docker` not found in PATH.", file=sys.stderr)
+        return 1
+    TRACES_DIR.mkdir(parents=True, exist_ok=True)
+    inner_cmd = (
+        "python3 /workspace/verify_paper_examples.py && "
+        "cp /workspace/scripts/collect_mibench_traces.sh /tmp/collect.sh && "
+        "dos2unix -q /tmp/collect.sh && "
+        f"TRACER_BACKEND={args.backend} MAX_ACCESSES={args.max_accesses} bash /tmp/collect.sh && "
+        "python3 /workspace/run_experiments.py --trace-dir /workspace/traces --output-dir /workspace/results_mibench"
+    )
+    img = f"{IMAGE_NAME}-pin" if args.backend == "pin" else IMAGE_NAME
+    cmd = [docker_bin, "run", "--rm"]
+    if args.backend == "pin":
+        cmd.extend(["--platform", "linux/amd64"])
+    cmd.extend(["-v", f"{REPRO_DIR}:/workspace", img, "bash", "-c", inner_cmd])
+    return _run_cmd(cmd, cwd=REPRO_DIR)
+
+
 def main() -> None:
     _setup_stdout()
     parser = argparse.ArgumentParser(
@@ -225,6 +246,11 @@ def main() -> None:
     p_dc.add_argument("--backend", choices=["valgrind", "pin"], default="valgrind", help="Tracer backend (default: valgrind)")
     p_dc.add_argument("--max-accesses", type=int, default=200000, help="Max memory accesses per benchmark (default: 200000)")
     p_dc.set_defaults(func=cmd_docker_collect)
+
+    p_dt = sub.add_parser("docker-test", help="Run full verification, trace collection, and experiments inside Docker")
+    p_dt.add_argument("--backend", choices=["valgrind", "pin"], default="valgrind", help="Tracer backend (default: valgrind)")
+    p_dt.add_argument("--max-accesses", type=int, default=200000, help="Max memory accesses per benchmark (default: 200000)")
+    p_dt.set_defaults(func=cmd_docker_test)
 
     args = parser.parse_args()
     sys.exit(args.func(args))

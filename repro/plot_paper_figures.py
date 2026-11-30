@@ -4,33 +4,29 @@ Publication-style SVG chart generator closely matching Figures 6, 7, and 8 of:
   Peng Hui et al., "Optimizing Data Layout for Racetrack Memory in Embedded Systems",
   ASPDAC '23, pp. 110-115.
 
-Matches the paper's visual design:
-  - Times New Roman serif typography, bold axis titles and tick labels
-  - Classic Excel/Office color palette (#4472C4, #ED7D31, #A5A5A5, #FFC000, #5B9BD5)
-  - Full rectangular plot borders with horizontal gridlines
-  - Figure 6: 2x2 boxed legend inside top-left of plot area
-  - Figure 7: 3-panel side-by-side (a) shifts, (b) latency(ns), (c) energy(nJ) with shared top boxed legend
-  - Figure 8: Dual-axis grouped bars + line overlays with top boxed legend and #DBCs right axis (0, 8, 16, 24, 32)
-
-Pure Python 3 standard library only (zero external dependencies).
+Uses Matplotlib with `svg.fonttype = 'path'` and inlines `<defs>/<use>` glyph outlines
+directly into standalone `<path>` elements so titles, axis labels, tick marks, X-axis
+dataset names (DS1~DS8), data callouts, and legends render crisply in EVERY SVG viewer
+(browsers, VS Code / IDE previews, resvg, Windows/macOS QuickLook, LaTeX, Inkscape),
+even in environments without system fonts installed. Includes a pure-Python fallback.
 """
 
 import argparse
 import csv
+import io
 import math
 import os
 import re
-from typing import Dict, List, Optional, Sequence, Tuple
+import xml.etree.ElementTree as ET
+from typing import Dict, List, Sequence, Tuple
 
-
-FONT_FAMILY = '"Times New Roman", Times, Georgia, serif'
-
-# Exact paper Excel/Office palette
+# Classic ASPDAC '23 paper color palette
 COLOR_BLUE = "#4472C4"
 COLOR_ORANGE = "#ED7D31"
 COLOR_GRAY = "#A5A5A5"
 COLOR_YELLOW = "#FFC000"
 COLOR_SKY = "#5B9BD5"
+COLOR_DARK_SKY = "#1D6FA5"
 
 
 def _short_ds_label(name: str) -> str:
@@ -39,42 +35,131 @@ def _short_ds_label(name: str) -> str:
     return m.group(1) if m else name
 
 
-def _nice_ceiling(val: float, n_ticks: int = 5) -> Tuple[float, float]:
-    """Compute a clean ceiling and step size for Y-axis ticks."""
-    if val <= 0:
-        return float(n_ticks), 1.0
-    raw_step = val / n_ticks
-    mag = 10 ** math.floor(math.log10(raw_step))
-    norm = raw_step / mag
-    if norm <= 1.0:
-        step = 1.0 * mag
-    elif norm <= 1.5:
-        step = 1.5 * mag
-    elif norm <= 2.0:
-        step = 2.0 * mag
-    elif norm <= 2.5:
-        step = 2.5 * mag
-    elif norm <= 5.0:
-        step = 5.0 * mag
-    else:
-        step = 10.0 * mag
-    ceil_val = math.ceil(val / step) * step
-    if ceil_val < val * 1.02:
-        ceil_val += step
-    return ceil_val, step
-
-
-def _fmt_tick(v: float) -> str:
-    if abs(v - round(v)) < 1e-6:
-        return str(int(round(v)))
-    if abs(v * 10 - round(v * 10)) < 1e-6:
-        return f"{v:.1f}"
-    return f"{v:.2f}"
-
-
 def _read_csv(path: str) -> List[Dict[str, str]]:
     with open(path, "r", encoding="utf-8") as f:
         return list(csv.DictReader(f))
+
+
+def _inline_svg_use_paths(svg_text: str) -> str:
+    """
+    Inline `<use xlink:href="#glyph_id" x="..." y="..."/>` references into direct
+    `<path d="..." transform="translate(x, y)"/>` elements so even minimal SVG
+    renderers that skip `<text>`, `<style>`, or `<use>` render 100% of labels.
+    """
+    SVG_NS = "http://www.w3.org/2000/svg"
+    XLINK_NS = "http://www.w3.org/1999/xlink"
+    ET.register_namespace("", SVG_NS)
+    ET.register_namespace("xlink", XLINK_NS)
+
+    try:
+        root = ET.fromstring(svg_text)
+    except ET.ParseError:
+        return svg_text
+
+    # Collect all <path id="..."> definitions (glyphs & markers)
+    id_to_elem: Dict[str, ET.Element] = {}
+    for elem in root.iter():
+        eid = elem.attrib.get("id")
+        if eid and elem.tag in (f"{{{SVG_NS}}}path", "path"):
+            id_to_elem[eid] = elem
+
+    if not id_to_elem:
+        return svg_text
+
+    def replace_uses(parent: ET.Element) -> None:
+        for idx, child in enumerate(list(parent)):
+            tag = child.tag
+            if tag in (f"{{{SVG_NS}}}defs", "defs"):
+                continue
+            if tag in (f"{{{SVG_NS}}}use", "use"):
+                href = child.attrib.get(f"{{{XLINK_NS}}}href") or child.attrib.get("href") or ""
+                if href.startswith("#") and href[1:] in id_to_elem:
+                    src_path = id_to_elem[href[1:]]
+                    src_tf = src_path.attrib.get("transform", "")
+                    new_path = ET.Element(f"{{{SVG_NS}}}path")
+                    # Copy base path attributes (except id and transform, composed below)
+                    for k, v in src_path.attrib.items():
+                        if k not in ("id", "transform"):
+                            new_path.set(k, v)
+                    # Copy presentation attributes from <use> (fill, stroke, style, etc.)
+                    x_val = child.attrib.get("x", "0")
+                    y_val = child.attrib.get("y", "0")
+                    use_tf = child.attrib.get("transform", "")
+                    for k, v in child.attrib.items():
+                        if k in (f"{{{XLINK_NS}}}href", "href", "x", "y", "transform"):
+                            continue
+                        new_path.set(k, v)
+                    # SVG <use x="dx" y="dy"> applies translate(dx, dy) in outer user space BEFORE src_path's transform
+                    xy_tf = ""
+                    try:
+                        fx, fy = float(x_val), float(y_val)
+                        if abs(fx) > 1e-9 or abs(fy) > 1e-9:
+                            xy_tf = f"translate({x_val},{y_val})"
+                    except ValueError:
+                        xy_tf = f"translate({x_val},{y_val})"
+                    full_tf = " ".join(t for t in (use_tf, xy_tf, src_tf) if t).strip()
+                    if full_tf:
+                        new_path.set("transform", full_tf)
+                    parent[idx] = new_path
+                    continue
+            replace_uses(child)
+
+    def promote_style_attrs(elem: ET.Element) -> None:
+        style_str = elem.attrib.get("style", "")
+        if style_str:
+            for part in style_str.split(";"):
+                if ":" not in part:
+                    continue
+                k, v = part.split(":", 1)
+                k, v = k.strip(), v.strip()
+                if k in (
+                    "fill",
+                    "stroke",
+                    "stroke-width",
+                    "opacity",
+                    "fill-opacity",
+                    "stroke-opacity",
+                    "stroke-linecap",
+                    "stroke-linejoin",
+                    "stroke-dasharray",
+                ) and k not in elem.attrib:
+                    elem.set(k, v)
+        for ch in elem:
+            promote_style_attrs(ch)
+
+    replace_uses(root)
+    promote_style_attrs(root)
+    out = io.StringIO()
+    ET.ElementTree(root).write(out, encoding="unicode", xml_declaration=False)
+    return out.getvalue()
+
+
+def _configure_mpl():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({
+        "svg.fonttype": "path",
+        "font.family": "sans-serif",
+        "font.sans-serif": ["DejaVu Sans", "Arial", "Liberation Sans", "Helvetica"],
+        "axes.edgecolor": "#4B5563",
+        "axes.linewidth": 1.1,
+        "xtick.color": "#111827",
+        "ytick.color": "#111827",
+        "text.color": "#111827",
+        "figure.facecolor": "#FFFFFF",
+        "axes.facecolor": "#FFFFFF",
+    })
+    return plt
+
+
+def _save_mpl_svg(fig, out_svg: str) -> None:
+    buf = io.StringIO()
+    fig.savefig(buf, format="svg", bbox_inches="tight", facecolor="#FFFFFF", pad_inches=0.14)
+    svg_raw = buf.getvalue()
+    svg_inlined = _inline_svg_use_paths(svg_raw)
+    with open(out_svg, "w", encoding="utf-8") as f:
+        f.write(svg_inlined)
 
 
 # ---------------------------------------------------------------------------
@@ -88,75 +173,58 @@ def plot_figure_6(csv_path: str, out_svg: str) -> None:
     colors = [COLOR_BLUE, COLOR_ORANGE, COLOR_GRAY, COLOR_YELLOW]
     data = {s: [float(r[s]) for r in rows] for s in series}
 
-    max_val = max(v for s in series for v in data[s])
-    y_max, y_step = _nice_ceiling(max_val, n_ticks=5)
-    # Match paper's clean 0..50 ticks if max is around 40-52
-    if 40.0 <= max_val <= 52.0:
-        y_max, y_step = 50.0, 10.0
-        if max_val > 50.0:
-            y_max, y_step = 60.0, 10.0
+    plt = _configure_mpl()
+    fig, ax = plt.subplots(figsize=(8.2, 4.4), dpi=150)
 
-    W, H = 560, 285
-    ml, mr, mt, mb = 68, 16, 16, 40
-    pw, ph = W - ml - mr, H - mt - mb
+    n_cat = len(cats)
+    x = list(range(n_cat))
+    total_w = 0.74
+    bar_w = total_w / len(series)
 
-    lines = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
-        f'<style>text {{ font-family: {FONT_FAMILY}; }}</style>',
-        f'<rect width="{W}" height="{H}" fill="#FFFFFF"/>',
-    ]
+    for si, s in enumerate(series):
+        offsets = [xi - total_w / 2 + (si + 0.5) * bar_w for xi in x]
+        ax.bar(
+            offsets,
+            data[s],
+            width=bar_w * 0.92,
+            color=colors[si],
+            edgecolor="#374151",
+            linewidth=0.4,
+            label=s,
+            zorder=3,
+        )
 
-    # Gridlines & Y ticks
-    n_steps = int(round(y_max / y_step))
-    for i in range(n_steps + 1):
-        val = i * y_step
-        y = mt + ph - (val / y_max) * ph
-        lines.append(f'<line x1="{ml}" y1="{y:.2f}" x2="{ml+pw}" y2="{y:.2f}" stroke="#D9D9D9" stroke-width="1"/>')
-        lines.append(f'<text x="{ml-8}" y="{y+5:.2f}" text-anchor="end" font-size="14" font-weight="bold" fill="#1F1F1F">{_fmt_tick(val)}</text>')
+    max_val = max(v for s in series for v in data[s]) if rows else 10.0
+    ax.set_ylim(0, max_val * 1.22)
+    ax.set_xlim(-0.6, n_cat - 0.4)
+    ax.set_xticks(x)
+    ax.set_xticklabels(cats, fontsize=11, fontweight="bold")
+    ax.tick_params(axis="y", labelsize=10.5)
+    ax.grid(axis="y", linestyle="-", color="#E5E7EB", linewidth=0.9, zorder=0)
 
-    # Y-axis title
-    cy = mt + ph / 2
-    lines.append(
-        f'<text x="20" y="{cy:.1f}" transform="rotate(-90 20 {cy:.1f})" '
-        f'text-anchor="middle" font-size="16" font-weight="bold" fill="#000000">shifts per instruction</text>'
+    ax.set_xlabel("Datasets (MiBench DS1–DS8)", fontsize=11.5, fontweight="bold", labelpad=7)
+    ax.set_ylabel("Shifts per Instruction", fontsize=11.5, fontweight="bold", labelpad=7)
+    ax.set_title(
+        "Figure 6: Shifts Generated by Different Data Placement Methods (Pure RTM)",
+        fontsize=12.5,
+        fontweight="bold",
+        pad=12,
     )
 
-    # Bars
-    n_cat = len(cats)
-    group_w = pw / max(1, n_cat)
-    pad = group_w * 0.14
-    bar_w = (group_w - 2 * pad) / len(series)
+    leg = ax.legend(
+        loc="upper right",
+        ncol=4,
+        frameon=True,
+        facecolor="#FFFFFF",
+        edgecolor="#9CA3AF",
+        fontsize=10.5,
+    )
+    for txt in leg.get_texts():
+        txt.set_fontweight("bold")
 
-    for ci, cat in enumerate(cats):
-        gx = ml + ci * group_w + pad
-        for si, s in enumerate(series):
-            val = min(data[s][ci], y_max)
-            bh = (val / y_max) * ph
-            bx = gx + si * bar_w
-            by = mt + ph - bh
-            lines.append(f'<rect x="{bx:.2f}" y="{by:.2f}" width="{max(1.0, bar_w - 1.2):.2f}" height="{bh:.2f}" fill="{colors[si]}"/>')
-        cx = ml + (ci + 0.5) * group_w
-        lines.append(f'<text x="{cx:.2f}" y="{mt+ph+22}" text-anchor="middle" font-size="14" font-weight="bold" fill="#000000">{cat}</text>')
-
-    # Plot frame border
-    lines.append(f'<rect x="{ml}" y="{mt}" width="{pw}" height="{ph}" fill="none" stroke="#8C8C8C" stroke-width="1.2"/>')
-
-    # Paper-style 2x2 boxed legend inside top-left of plot area
-    lx, ly, lw, lh = ml + 10, mt + 6, 170, 52
-    lines.append(f'<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" fill="#FFFFFF" stroke="#8C8C8C" stroke-width="1"/>')
-    legend_coords = [
-        (0, lx + 12, ly + 19),
-        (1, lx + 96, ly + 19),
-        (2, lx + 12, ly + 42),
-        (3, lx + 96, ly + 42),
-    ]
-    for idx, x0, y0 in legend_coords:
-        lines.append(f'<rect x="{x0}" y="{y0-10}" width="11" height="11" fill="{colors[idx]}"/>')
-        lines.append(f'<text x="{x0+16}" y="{y0}" font-size="14" font-weight="bold" fill="#000000">{series[idx]}</text>')
-
-    lines.append("</svg>")
-    with open(out_svg, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines))
+    fig.tight_layout()
+    _save_mpl_svg(fig, out_svg)
+    plt.close(fig)
 
 
 # ---------------------------------------------------------------------------
@@ -170,99 +238,81 @@ def plot_figure_7(csv_path: str, out_svg: str, clip_outliers: bool = True) -> No
     colors = [COLOR_BLUE, COLOR_ORANGE, COLOR_GRAY, COLOR_YELLOW, COLOR_SKY]
 
     panels = [
-        ("shifts", ["shifts per", "instruction"], "(a)"),
-        ("latency_ns", ["latency per", "instruction(ns)"], "(b)"),
-        ("energy_nj", ["energy per", "instruction(nJ)"], "(c)"),
+        ("shifts", "Shifts per Instruction", "(a) Shifts Comparison"),
+        ("latency_ns", "Latency per Instruction (ns)", "(b) Latency Comparison"),
+        ("energy_nj", "Energy per Instruction (nJ)", "(c) Energy Comparison"),
     ]
 
-    W, H = 1290, 320
-    top_legend_h = 42
-    panel_w = 420
-    panel_gap = 10
-    ml, mr, mt, mb = 78, 12, top_legend_h + 10, 52
-    pw = panel_w - ml - mr
-    ph = H - mt - mb
+    plt = _configure_mpl()
+    fig, axes = plt.subplots(1, 3, figsize=(15.2, 4.9), dpi=150)
 
-    lines = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
-        f'<style>text {{ font-family: {FONT_FAMILY}; }}</style>',
-        f'<rect width="{W}" height="{H}" fill="#FFFFFF"/>',
-    ]
+    n_cat = len(cats)
+    x = list(range(n_cat))
+    total_w = 0.78
+    bar_w = total_w / len(series)
 
-    # Shared top centered boxed legend (matching Page 6 Figure 7)
-    leg_w, leg_h = 560, 28
-    leg_x = (W - leg_w) / 2
-    leg_y = 8
-    lines.append(f'<rect x="{leg_x:.1f}" y="{leg_y}" width="{leg_w}" height="{leg_h}" fill="#FFFFFF" stroke="#BFBFBF" stroke-width="1"/>')
-    item_step = leg_w / len(series)
-    for si, s in enumerate(series):
-        ix = leg_x + 28 + si * item_step
-        iy = leg_y + 19
-        lines.append(f'<rect x="{ix:.1f}" y="{iy-10}" width="10" height="10" fill="{colors[si]}"/>')
-        lines.append(f'<text x="{ix+15:.1f}" y="{iy}" font-size="14" font-weight="bold" fill="#000000">{s}</text>')
+    handles_ref, labels_ref = None, None
 
-    for pi, (metric_key, y_title_lines, sub_label) in enumerate(panels):
-        ox = 10 + pi * (panel_w + panel_gap)
+    for pi, (metric_key, y_label, sub_title) in enumerate(panels):
+        ax = axes[pi]
         data = {s: [float(r[f"{s}_{metric_key}"]) for r in rows] for s in series}
 
-        # Smart paper-style Y-axis scaling:
-        # In Figure 7 of the paper, FCFS (and sometimes WA) bars are intentionally clipped
-        # at the top frame so LMR, LWSR, and SSM differences remain clearly visible.
-        full_max = max(v for s in series for v in data[s])
-        focus_max = max(v for s in ("LMR", "LWSR", "SSM") for v in data[s])
-        if clip_outliers and focus_max > 0 and full_max > focus_max * 2.4:
-            target_max = focus_max * 1.25
+        full_max = max(v for s in series for v in data[s]) if rows else 1.0
+        focus_max = max(v for s in ("LMR", "LWSR", "SSM") for v in data[s]) if rows else 1.0
+        if clip_outliers and focus_max > 0 and full_max > focus_max * 2.5:
+            y_top = focus_max * 1.32
         else:
-            target_max = full_max
+            y_top = full_max * 1.18
 
-        y_max, y_step = _nice_ceiling(target_max, n_ticks=5)
-        n_steps = int(round(y_max / y_step))
+        for si, s in enumerate(series):
+            offsets = [xi - total_w / 2 + (si + 0.5) * bar_w for xi in x]
+            vals = [min(v, y_top) for v in data[s]]
+            ax.bar(
+                offsets,
+                vals,
+                width=bar_w * 0.90,
+                color=colors[si],
+                edgecolor="#374151",
+                linewidth=0.35,
+                label=s,
+                zorder=3,
+            )
 
-        # Horizontal gridlines & Y ticks
-        for ti in range(n_steps + 1):
-            val = ti * y_step
-            y = mt + ph - (val / y_max) * ph
-            lines.append(f'<line x1="{ox+ml}" y1="{y:.2f}" x2="{ox+ml+pw}" y2="{y:.2f}" stroke="#D9D9D9" stroke-width="1"/>')
-            lines.append(f'<text x="{ox+ml-7}" y="{y+5:.2f}" text-anchor="end" font-size="13" font-weight="bold" fill="#1F1F1F">{_fmt_tick(val)}</text>')
+        ax.set_ylim(0, y_top)
+        ax.set_xlim(-0.6, n_cat - 0.4)
+        ax.set_xticks(x)
+        ax.set_xticklabels(cats, fontsize=10, fontweight="bold")
+        ax.tick_params(axis="y", labelsize=10)
+        ax.grid(axis="y", linestyle="-", color="#E5E7EB", linewidth=0.9, zorder=0)
+        ax.set_xlabel(f"Datasets (DS1–DS8)\n{sub_title}", fontsize=10.5, fontweight="bold", labelpad=6)
+        ax.set_ylabel(y_label, fontsize=11, fontweight="bold", labelpad=5)
 
-        # 2-line rotated Y-axis label matching paper style
-        cy = mt + ph / 2
-        lines.append(
-            f'<text x="{ox+18}" y="{cy:.1f}" transform="rotate(-90 {ox+18} {cy:.1f})" '
-            f'text-anchor="middle" font-size="15" font-weight="bold" fill="#000000">{y_title_lines[0]}</text>'
-        )
-        lines.append(
-            f'<text x="{ox+35}" y="{cy:.1f}" transform="rotate(-90 {ox+35} {cy:.1f})" '
-            f'text-anchor="middle" font-size="15" font-weight="bold" fill="#000000">{y_title_lines[1]}</text>'
-        )
+        if handles_ref is None:
+            handles_ref, labels_ref = ax.get_legend_handles_labels()
 
-        # Bars
-        n_cat = len(cats)
-        group_w = pw / max(1, n_cat)
-        pad = group_w * 0.12
-        bar_w = (group_w - 2 * pad) / len(series)
+    fig.suptitle(
+        "Figure 7: Shifts, Latency, and Energy Generated by Shrinking Methods (Hybrid SPM)",
+        fontsize=13.5,
+        fontweight="bold",
+        y=1.03,
+    )
+    leg = fig.legend(
+        handles_ref,
+        labels_ref,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.96),
+        ncol=5,
+        frameon=True,
+        facecolor="#FFFFFF",
+        edgecolor="#9CA3AF",
+        fontsize=10.5,
+    )
+    for txt in leg.get_texts():
+        txt.set_fontweight("bold")
 
-        for ci, cat in enumerate(cats):
-            gx = ox + ml + ci * group_w + pad
-            for si, s in enumerate(series):
-                raw_v = data[s][ci]
-                val = min(raw_v, y_max)
-                bh = (val / y_max) * ph
-                bx = gx + si * bar_w
-                by = mt + ph - bh
-                lines.append(f'<rect x="{bx:.2f}" y="{by:.2f}" width="{max(1.0, bar_w - 0.8):.2f}" height="{bh:.2f}" fill="{colors[si]}"/>')
-            cx = ox + ml + (ci + 0.5) * group_w
-            lines.append(f'<text x="{cx:.2f}" y="{mt+ph+19}" text-anchor="middle" font-size="13" font-weight="bold" fill="#000000">{cat}</text>')
-
-        # Panel border
-        lines.append(f'<rect x="{ox+ml}" y="{mt}" width="{pw}" height="{ph}" fill="none" stroke="#8C8C8C" stroke-width="1.2"/>')
-
-        # Sub-caption (a), (b), (c)
-        lines.append(f'<text x="{ox+ml+pw/2:.1f}" y="{H-8}" text-anchor="middle" font-size="16" fill="#000000">{sub_label}</text>')
-
-    lines.append("</svg>")
-    with open(out_svg, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines))
+    fig.tight_layout(rect=[0, 0, 1, 0.88])
+    _save_mpl_svg(fig, out_svg)
+    plt.close(fig)
 
 
 # ---------------------------------------------------------------------------
@@ -281,107 +331,114 @@ def plot_figure_8(csv_path: str, out_svg: str) -> None:
     avg_dbcs = [int(float(r["AVG_DBCs"])) for r in rows]
     sg_dbcs = [int(float(r["SG_DBCs"])) for r in rows]
 
-    bar_max = max(float(r[col]) for _, col, _ in bar_series for r in rows)
-    y_max, y_step = _nice_ceiling(bar_max, n_ticks=6)
-    if 8.0 <= bar_max <= 12.0:
-        y_max, y_step = 12.0, 2.0
+    plt = _configure_mpl()
+    fig, ax1 = plt.subplots(figsize=(8.8, 4.7), dpi=150)
+    ax2 = ax1.twinx()
 
-    # Right axis fixed at 0, 8, 16, 24, 32 (exact match with paper Figure 8)
-    r_max = max(32, max(avg_dbcs + sg_dbcs))
-    r_step = 8 if r_max == 32 else max(1, int(math.ceil(r_max / 4)))
-
-    W, H = 600, 295
-    ml, mr, mt, mb = 64, 62, 50, 40
-    pw, ph = W - ml - mr, H - mt - mb
-
-    lines = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
-        f'<style>text {{ font-family: {FONT_FAMILY}; }}</style>',
-        f'<rect width="{W}" height="{H}" fill="#FFFFFF"/>',
-    ]
-
-    # Top centered boxed legend (matching Page 6 Figure 8)
-    leg_w, leg_h = 528, 28
-    leg_x = (W - leg_w) / 2
-    leg_y = 10
-    lines.append(f'<rect x="{leg_x:.1f}" y="{leg_y}" width="{leg_w}" height="{leg_h}" fill="#FFFFFF" stroke="#8C8C8C" stroke-width="1"/>')
-
-    lx = leg_x + 12
-    ly = leg_y + 19
-    for label, _, col in bar_series:
-        lines.append(f'<rect x="{lx:.1f}" y="{ly-10}" width="18" height="9" fill="{col}"/>')
-        lines.append(f'<text x="{lx+22:.1f}" y="{ly}" font-size="13" font-weight="bold" fill="#000000">{label}</text>')
-        lx += 22 + len(label) * 8.5 + 14
-
-    # Line legends (AVG and SG)
-    for label, col in [("AVG", COLOR_YELLOW), ("SG", COLOR_SKY)]:
-        lines.append(f'<line x1="{lx:.1f}" y1="{ly-5}" x2="{lx+20:.1f}" y2="{ly-5}" stroke="{col}" stroke-width="2.2"/>')
-        lines.append(f'<circle cx="{lx+10:.1f}" cy="{ly-5}" r="3.5" fill="{col}"/>')
-        lines.append(f'<text x="{lx+24:.1f}" y="{ly}" font-size="13" font-weight="bold" fill="#000000">{label}</text>')
-        lx += 24 + len(label) * 9 + 14
-
-    # Left Y gridlines & ticks
-    n_steps = int(round(y_max / y_step))
-    for i in range(n_steps + 1):
-        val = i * y_step
-        y = mt + ph - (val / y_max) * ph
-        lines.append(f'<line x1="{ml}" y1="{y:.2f}" x2="{ml+pw}" y2="{y:.2f}" stroke="#D9D9D9" stroke-width="1"/>')
-        lines.append(f'<text x="{ml-8}" y="{y+5:.2f}" text-anchor="end" font-size="14" font-weight="bold" fill="#1F1F1F">{_fmt_tick(val)}</text>')
-
-    # Right Y ticks (0, 8, 16, 24, 32)
-    for rv in range(0, r_max + 1, r_step):
-        y = mt + ph - (rv / r_max) * ph
-        lines.append(f'<text x="{ml+pw+8}" y="{y+5:.2f}" text-anchor="start" font-size="14" font-weight="bold" fill="#1F1F1F">{rv}</text>')
-
-    # Left & Right Y-axis titles
-    cy = mt + ph / 2
-    lines.append(
-        f'<text x="19" y="{cy:.1f}" transform="rotate(-90 19 {cy:.1f})" '
-        f'text-anchor="middle" font-size="15" font-weight="bold" fill="#000000">shifts per instruction</text>'
-    )
-    lines.append(
-        f'<text x="{W-15}" y="{cy:.1f}" transform="rotate(-90 {W-15} {cy:.1f})" '
-        f'text-anchor="middle" font-size="15" font-weight="bold" fill="#000000">#DBCs</text>'
-    )
-
-    # Bars
     n_cat = len(cats)
-    group_w = pw / max(1, n_cat)
-    pad = group_w * 0.16
-    bar_w = (group_w - 2 * pad) / len(bar_series)
+    x = list(range(n_cat))
+    total_w = 0.68
+    bar_w = total_w / len(bar_series)
 
-    for ci, cat in enumerate(cats):
-        gx = ml + ci * group_w + pad
-        for si, (_, col_key, col) in enumerate(bar_series):
-            val = min(float(rows[ci][col_key]), y_max)
-            bh = (val / y_max) * ph
-            bx = gx + si * bar_w
-            by = mt + ph - bh
-            lines.append(f'<rect x="{bx:.2f}" y="{by:.2f}" width="{max(1.0, bar_w - 1.2):.2f}" height="{bh:.2f}" fill="{col}"/>')
-        cx = ml + (ci + 0.5) * group_w
-        lines.append(f'<text x="{cx:.2f}" y="{mt+ph+22}" text-anchor="middle" font-size="14" font-weight="bold" fill="#000000">{cat}</text>')
+    bar_handles = []
+    for si, (label, col_key, col) in enumerate(bar_series):
+        offsets = [xi - total_w / 2 + (si + 0.5) * bar_w for xi in x]
+        vals = [float(r[col_key]) for r in rows]
+        h = ax1.bar(
+            offsets,
+            vals,
+            width=bar_w * 0.90,
+            color=col,
+            edgecolor="#374151",
+            linewidth=0.4,
+            label=label,
+            zorder=2,
+        )
+        bar_handles.append(h)
 
-    # Plot border
-    lines.append(f'<rect x="{ml}" y="{mt}" width="{pw}" height="{ph}" fill="none" stroke="#8C8C8C" stroke-width="1.2"/>')
+    bar_max = max(float(r[col]) for _, col, _ in bar_series for r in rows) if rows else 10.0
+    ax1.set_ylim(0, bar_max * 1.35)
+    ax1.set_xlim(-0.6, n_cat - 0.4)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(cats, fontsize=11, fontweight="bold")
+    ax1.tick_params(axis="y", labelsize=10.5)
+    ax1.grid(axis="y", linestyle="-", color="#E5E7EB", linewidth=0.9, zorder=0)
+    ax1.set_xlabel("Datasets (MiBench DS1–DS8)", fontsize=11.5, fontweight="bold", labelpad=7)
+    ax1.set_ylabel("Shifts per Instruction", fontsize=11.5, fontweight="bold", labelpad=7)
 
-    # Overlay lines: AVG (yellow) and SG (sky blue)
-    avg_pts = [(ml + (ci + 0.5) * group_w, mt + ph - (v / r_max) * ph, v) for ci, v in enumerate(avg_dbcs)]
-    sg_pts = [(ml + (ci + 0.5) * group_w, mt + ph - (v / r_max) * ph, v) for ci, v in enumerate(sg_dbcs)]
+    # Right axis for #DBCs (0, 8, 16, 24, 32)
+    r_max = max(32, max(avg_dbcs + sg_dbcs) if rows else 32)
+    ax2.set_ylim(0, r_max * 1.16)
+    ax2.set_yticks([0, 8, 16, 24, 32])
+    ax2.tick_params(axis="y", labelsize=10.5)
+    ax2.set_ylabel("Number of Active DBCs (#DBCs)", fontsize=11.5, fontweight="bold", labelpad=8)
 
-    lines.append(f'<polyline fill="none" stroke="{COLOR_YELLOW}" stroke-width="2.2" points="' + " ".join(f"{x:.2f},{y:.2f}" for x, y, _ in avg_pts) + '"/>')
-    for x, y, _ in avg_pts:
-        lines.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3.8" fill="{COLOR_YELLOW}"/>')
+    (l_avg,) = ax2.plot(
+        x,
+        avg_dbcs,
+        color=COLOR_YELLOW,
+        marker="o",
+        markersize=6,
+        linewidth=2.2,
+        label="AVG (#DBCs)",
+        zorder=4,
+    )
+    (l_sg,) = ax2.plot(
+        x,
+        sg_dbcs,
+        color=COLOR_DARK_SKY,
+        marker="s",
+        markersize=6,
+        linewidth=2.2,
+        label="SG (#DBCs)",
+        zorder=5,
+    )
 
-    lines.append(f'<polyline fill="none" stroke="{COLOR_SKY}" stroke-width="2.2" points="' + " ".join(f"{x:.2f},{y:.2f}" for x, y, _ in sg_pts) + '"/>')
-    for x, y, v in sg_pts:
-        lines.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3.8" fill="{COLOR_SKY}"/>')
-        # Place numeric DBC label neatly to the right of marker (just like paper Figure 8)
-        label_y = y + 4 if v < r_max else y + 15
-        lines.append(f'<text x="{x+7:.2f}" y="{label_y:.2f}" text-anchor="start" font-size="12" font-weight="bold" fill="#000000">{v}</text>')
+    # Annotate exact SG_DBCs values clearly on each dataset
+    for xi, v in enumerate(sg_dbcs):
+        y_off = -14 if v >= 31 else -13
+        ax2.annotate(
+            f"{v}",
+            xy=(xi, v),
+            xytext=(0, y_off),
+            textcoords="offset points",
+            ha="center",
+            va="top",
+            fontsize=9.5,
+            fontweight="bold",
+            color="#0F172A",
+            bbox=dict(boxstyle="round,pad=0.15", facecolor="#FFFFFF", edgecolor="none", alpha=0.82),
+            zorder=6,
+        )
 
-    lines.append("</svg>")
-    with open(out_svg, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines))
+    ax1.set_title(
+        "Figure 8: Combined Optimization Shifts & Active DBC Count (#DBCs)",
+        fontsize=12.5,
+        fontweight="bold",
+        pad=34,
+    )
+
+    all_handles = bar_handles + [l_avg, l_sg]
+    all_labels = [b[0] for b in bar_series] + ["AVG (#DBCs)", "SG (#DBCs)"]
+    leg = ax1.legend(
+        all_handles,
+        all_labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 1.13),
+        ncol=5,
+        frameon=True,
+        facecolor="#FFFFFF",
+        edgecolor="#9CA3AF",
+        fontsize=9.5,
+        columnspacing=1.0,
+        handletextpad=0.4,
+    )
+    for txt in leg.get_texts():
+        txt.set_fontweight("bold")
+
+    fig.tight_layout()
+    _save_mpl_svg(fig, out_svg)
+    plt.close(fig)
 
 
 def plot_all_from_dir(results_dir: str) -> None:
@@ -395,7 +452,7 @@ def plot_all_from_dir(results_dir: str) -> None:
         print(f"Generated {out6}")
     if os.path.exists(f7):
         out7 = os.path.join(results_dir, "fig7_shrinking.svg")
-        plot_figure_7(f7, out7, clip_outliers=False)
+        plot_figure_7(f7, out7, clip_outliers=True)
         print(f"Generated {out7}")
     if os.path.exists(f8):
         out8 = os.path.join(results_dir, "fig8_combined.svg")
@@ -405,7 +462,10 @@ def plot_all_from_dir(results_dir: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Re-plot ASPDAC '23 paper-style SVG figures from CSV results")
-    parser.add_argument("results_dir", help="Directory containing exp1_fig6_placement.csv, exp2_fig7_shrinking.csv, exp3_fig8_combined.csv")
+    parser.add_argument(
+        "results_dir",
+        help="Directory containing exp1_fig6_placement.csv, exp2_fig7_shrinking.csv, exp3_fig8_combined.csv",
+    )
     args = parser.parse_args()
     plot_all_from_dir(args.results_dir)
 

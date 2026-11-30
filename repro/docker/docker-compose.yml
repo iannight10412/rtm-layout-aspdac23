@@ -6,9 +6,7 @@ services:
     image: rtm-asdac23-env
     working_dir: /workspace
     volumes:
-      - ../traces:/workspace/traces
-      - ../pintool:/workspace/pintool
-      - ../scripts:/workspace/scripts
+      - ..:/workspace
     environment:
       - TRACER_BACKEND=valgrind
       - MIBENCH_DIR=/opt/mibench
