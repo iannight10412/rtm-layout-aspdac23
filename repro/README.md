@@ -46,7 +46,7 @@ python3 repro/run_repro.py docker-test
 
 本專案預設使用支援 **x86-64 與 ARM64 原生執行** 的 **Valgrind Lackey（`--tool=lackey --trace-mem=yes`）**：
 
-- **`DS1_fft` ~ `DS6_sha`（多階段管線工作負載）**：過濾動態連結器與共享函式庫重定位表（`0x04000000..0x049fffff`，對齊 `KnobMainImgOnly=1`），保留跨階段全域靜態變數，並將各執行階段之區域堆積／堆疊映射至獨立的 SPM 區段視窗（相異變數數 `2,598 ~ 3,877`），呈現真實的階段性非重疊生命週期。
+- **`DS1_fft` – `DS6_sha`（多階段管線工作負載）**：過濾動態連結器與共享函式庫重定位表（`0x04000000..0x049fffff`，對齊 `KnobMainImgOnly=1`），保留跨階段全域靜態變數，並將各執行階段之區域堆積／堆疊映射至獨立的 SPM 區段視窗（相異變數數 `2,598–3,877`），呈現真實的階段性非重疊生命週期。
 - **`DS7_patricia` 與 `DS8_dijkstra`（高容量工作負載）**：執行 `patricia large.udp` 與 `dijkstra_large input.dat`（相異變數數 `11,472` 與 `10,506`），重現論文中變數規模超過半數容量時 `SG` 自然使用滿額 `32` 個 DBC 的特性。
 
 > **選用 Intel Pin 後端（僅限原生 x86-64 Linux / Windows 主機）**：若欲改用 Intel Pin，請將 Linux x86-64 版 Pin 存為 `repro/docker/pin-linux.tar.gz`，並加上 `--backend pin`。
@@ -57,7 +57,7 @@ python3 repro/run_repro.py docker-test
 | :--- | :--- | :--- |
 | `check-env` | （無） | 檢查作業系統、CPU 架構、Python 與 Docker 狀態 |
 | `verify` | （無） | 驗證論文 Figure 2、3、4、5 之精確 Shift 數、DBC 數與 Eq. 7–10 公式 |
-| `synthetic` | `--scale 0.25`、`--output-dir`、`--hw-params` | 執行內建 8 組合成基準測試（DS1~DS8），產出 Figure 6~8 的 CSV 與 SVG |
+| `synthetic` | `--scale 0.25`、`--output-dir`、`--hw-params` | 執行內建 8 組合成基準測試（DS1–DS8），產出 Figure 6–8 的 CSV 與 SVG |
 | `docker-build` | `--backend valgrind\|pin` | 建置 MiBench Trace 擷取與 Matplotlib 繪圖映像檔（`rtm-asdac23-env`） |
 | `docker-collect` | `--backend valgrind\|pin`、`--max-accesses 200000` | 啟動容器編譯 MiBench 並擷取 8 份 `.trace` 檔至 `repro/traces/` |
 | `docker-test` | `--backend valgrind\|pin`、`--max-accesses 200000` | 於容器內一鍵執行 `verify`、Trace 擷取、三組實驗模擬與 SVG 輸出 |
@@ -69,4 +69,4 @@ python3 repro/run_repro.py docker-test
 - **實測輸出檔案**：
   - `exp1_fig6_placement.csv` 與 `fig6_placement.svg`：Pure RTM 四種擺放演算法（`FCFS` / `SOA` / `SR` / `BGP`）比較（BGP 平均較 FCFS、SOA、SR 減少 **67.88% / 40.84% / 14.37%** shifts）。
   - `exp2_fig7_shrinking.csv` 與 `fig7_shrinking.svg`：Hybrid SPM 五種縮減演算法（`FCFS` / `WA` / `LMR` / `LWSR` / `SSM`）之 shifts、latency 與 energy 三子圖比較（SSM 在 8/8 資料集皆優於 LWSR，平均減少 **19.07%** shifts）。
-  - `exp3_fig8_combined.csv` 與 `fig8_combined.svg`：`AVG+BGP`、`SG+BGP`、`SG+BGP+SSM` 之 shifts 與實際使用 `#DBCs` 雙軸比較（`DS1~DS6` 使用 **25~26** 個 DBC，`SG+BGP` 最高減少 **46.61%** shifts）。
+  - `exp3_fig8_combined.csv` 與 `fig8_combined.svg`：`AVG+BGP`、`SG+BGP`、`SG+BGP+SSM` 之 shifts 與實際使用 `#DBCs` 雙軸比較（`DS1–DS6` 使用 **25–26** 個 DBC，`SG+BGP` 最高減少 **46.61%** shifts）。

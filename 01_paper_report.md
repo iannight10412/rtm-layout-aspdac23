@@ -148,8 +148,8 @@ $$Cs_v = N1_v + N2_v \quad \text{(Eq. 7)}$$
 | **變數大小**       | 8 bytes（64 bits）                                                                                                                                      |
 | **RTM 規格**       | 32 個 DBC；每 DBC 64 條 tape；每條 tape 512 bits → **每 DBC 存 512 變數，總計 16,384 變數（128 KB）**                                                   |
 | **SRAM 規格**      | 2,048 bytes → **256 變數（2 KB）**                                                                                                                      |
-| **基準測試程式**   | [MiBench](https://github.com/embecosm/mibench) 8 個應用（記為 DS1~DS8）：`fft`, `jpeg`, `susan`, `stringsearch`, `qsort`, `sha`, `patricia`, `dijkstra` |
-| **Trace 規模**     | 變數數 2,000 ~ 16,384；存取序列長度 7,131 ~ 2,718,666                                                                                                   |
+| **基準測試程式**   | [MiBench](https://github.com/embecosm/mibench) 8 個應用（記為 DS1–DS8）：`fft`, `jpeg`, `susan`, `stringsearch`, `qsort`, `sha`, `patricia`, `dijkstra` |
+| **Trace 規模**     | 變數數 2,000–16,384；存取序列長度 7,131–2,718,666                                                                                                       |
 | **Trace 擷取工具** | [Intel Pin](<https://en.wikipedia.org/wiki/Pin_(computer_program)>) 動態二進位插樁工具                                                                  |
 
 ### 4.2 論文三大實驗主要量化結果（Section 5.2）
@@ -193,7 +193,7 @@ $$Cs_v = N1_v + N2_v \quad \text{(Eq. 7)}$$
 2. **多 DBC 下的初始存取埠位置**：驗證 Figure 2 時可發現，若每個 DBC 的 access port 初始對齊於 `0x0`，PT2（`[f,a,b,c,d,e]`）首次存取 `a`（位置 `0x1`）計入 1 次 shift，總計正好為 46 shifts（與論文 Figure 2(e) 完全吻合）。
 3. **Eq. 8 的邊界存取項**：論文 Eq. 8 的求和索引寫為 $i=1 \dots |AS|-1$（中間三元組），但若目標變數 $v$ 恰好出現在序列最開頭（$i=0$）或最結尾（$i=|AS|-1$），移除 $v$ 亦會消除端點相鄰移位距離 $|Pos_v - Pos_{AS_1}|$ 或 $|Pos_{AS_{-2}} - Pos_v|$，程式實作時需一併計入以確保 $Cs_v$ 精確等於 Eq. 6。
 4. **SSM 的運算複雜度**：若存取序列長度達 $2.7 \times 10^6$ 且需迭代 256 次，單純每輪掃描 $O(|V| \cdot |AS|)$ 會極為耗時。實作上可於每輪僅做**單次線性掃描 $O(|AS|)$** 同時累計所有變數的 $N1_v$，並利用前綴和／差分陣列（Fenwick Tree / Prefix Sum）在 $O(|AS| + |V|)$ 內一次算出所有變數的 $N2_v$，速度可提升數百倍！
-5. **MiBench 與 DS1~DS8 的對應順序與變數密度**：論文列舉了 8 個 MiBench 程式（`fft, jpeg, susan, stringsearch, qsort, sha, patricia, dijkstra`）並記為 DS1~DS8，但未明確說明各程式使用的輸入規模（small/large）與確切編譯選項，實測變數數與存取序列長度會隨架構（ARM64 vs x86-64）及追蹤工具（Valgrind vs Intel Pin）而略有差異。
+5. **MiBench 與 DS1–DS8 的對應順序與變數密度**：論文列舉了 8 個 MiBench 程式（`fft, jpeg, susan, stringsearch, qsort, sha, patricia, dijkstra`）並記為 DS1–DS8，但未明確說明各程式使用的輸入規模（small/large）與確切編譯選項，實測變數數與存取序列長度會隨架構（ARM64 vs x86-64）及追蹤工具（Valgrind vs Intel Pin）而略有差異。
 
 ## 6. 本專案實測復現結果摘要（MiBench 8 程式）
 
@@ -208,5 +208,5 @@ $$Cs_v = N1_v + N2_v \quad \text{(Eq. 7)}$$
 | **Exp 2 (Fig 7)** Hybrid SPM    | SSM vs. WA (Shifts)    |    78.61%    |     **70.42%**     | 一致（Latency -53.29%、Energy -57.95%）          |
 | **Exp 2 (Fig 7)** Hybrid SPM    | SSM vs. LMR (Shifts)   |    30.26%    |     **25.21%**     | 一致（Latency -14.33%、Energy -16.69%）          |
 | **Exp 2 (Fig 7)** Hybrid SPM    | SSM vs. LWSR (Shifts)  |    22.12%    |     **19.07%**     | 高度吻合（8/8 程式皆為 `SSM < LWSR`，Lat -7.49%、Eng -8.91%） |
-| **Exp 3 (Fig 8)** 分組最佳化    | SG+BGP vs. AVG+BGP     | 最高 36.87%  | **最高 46.61%（平均 20.09%）** | `DS1~DS6` 僅用 **25~26** 個 DBC，`DS7~DS8` 為 **32** 個 DBC |
+| **Exp 3 (Fig 8)** 分組最佳化    | SG+BGP vs. AVG+BGP     | 最高 36.87%  | **最高 46.61%（平均 20.09%）** | `DS1–DS6` 僅用 **25–26** 個 DBC，`DS7–DS8` 為 **32** 個 DBC |
 | **Exp 3 (Fig 8)** 組合最佳化    | SG+BGP+SSM vs. AVG+BGP |     最佳     |     **81.44%**     | 8/8 程式皆取得全場最低 Shift                     |

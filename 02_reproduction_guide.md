@@ -109,4 +109,4 @@ python3 repro/run_repro.py traces
 | **SG Grouping**       | SG+BGP vs. AVG+BGP     | 最高 36.87%  | **最高 46.61%（平均 20.09%）** | [fig8_combined.svg](repro/results_mibench/fig8_combined.svg)   |
 | **Combined Shifts**   | SG+BGP+SSM vs. AVG+BGP |     最佳     |   **81.44%**   | [fig8_combined.svg](repro/results_mibench/fig8_combined.svg)   |
 
-- **關於 Figure 8 的 `#DBCs`**：`DS1~DS6` 透過多階段非重疊生命週期分組，將實際使用的 DBC 數量由預設 32 個降至 **25~26** 個（`[25, 26, 26, 26, 26, 25]`），且 `SG+BGP` 移位數顯著低於 `AVG+BGP`；`DS7_patricia`（11,472 變數）與 `DS8_dijkstra`（10,506 變數）因變數規模超過總容量 16,384 的一半，依演算法設計自然退化為 **32** 個 DBC，與原論文 Figure 8 完全一致。
+- **關於 Figure 8 的 `#DBCs`**：`DS1–DS6` 透過多階段非重疊生命週期分組，將實際使用的 DBC 數量由預設 32 個降至 **25–26** 個（`[25, 26, 26, 26, 26, 25]`），且 `SG+BGP` 移位數顯著低於 `AVG+BGP`；`DS7_patricia`（11,472 變數）與 `DS8_dijkstra`（10,506 變數）因變數規模超過總容量 16,384 的一半，依演算法設計自然退化為 **32** 個 DBC，與原論文 Figure 8 完全一致。

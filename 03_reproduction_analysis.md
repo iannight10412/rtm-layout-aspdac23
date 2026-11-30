@@ -78,7 +78,7 @@
 | **Exp 2 (Fig 7)** Hybrid SPM | SSM vs. WA (Shifts / Lat / Eng) | 78.61% / 65.68% / 64.95% | **70.42% / 53.29% / 57.95%** | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
 | **Exp 2 (Fig 7)** Hybrid SPM | SSM vs. LMR (Shifts / Lat / Eng) | 30.26% / 15.05% / 14.82% | **25.21% / 14.33% / 16.69%** | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
 | **Exp 2 (Fig 7)** Hybrid SPM | SSM vs. LWSR (Shifts / Lat / Eng) | 22.12% / 9.43% / 8.92% | **19.07% / 7.49% / 8.91%** | [fig7_shrinking.svg](repro/results_mibench/fig7_shrinking.svg) |
-| **Exp 3 (Fig 8)** Grouping | SG+BGP vs. AVG+BGP (Shifts) | 最高 36.87% | **最高 46.61%（DS1~6 平均 26.79%、全體平均 20.09%）** | [fig8_combined.svg](repro/results_mibench/fig8_combined.svg) |
+| **Exp 3 (Fig 8)** Grouping | SG+BGP vs. AVG+BGP (Shifts) | 最高 36.87% | **最高 46.61%（DS1–DS6 平均 26.79%、全體平均 20.09%）** | [fig8_combined.svg](repro/results_mibench/fig8_combined.svg) |
 | **Exp 3 (Fig 8)** Combined | SG+BGP+SSM vs. AVG+BGP (Shifts) | 最佳 | **81.44%** | [fig8_combined.svg](repro/results_mibench/fig8_combined.svg) |
 
 ---
@@ -93,5 +93,5 @@
 - 在全部 8 組資料集上，`SSM_shifts` **100% 嚴格低於 `LWSR_shifts`**，平均移位、延遲與能耗分別較 LWSR 降低 **19.07% / 7.49% / 8.91%**，與原論文報告之 **22.12% / 9.43% / 8.92%** 高度吻合。
 
 ### 3.3 Figure 8（多 DBC 區段分組）：階段性生命週期與高容量退化對照
-- **階段性管線負載（`DS1~DS6`）**：過濾動態連結器與 `libc` 內部符號表汙染後，多階段 MiBench 管線的區域緩衝區呈現不重疊的 `[First, Last]` 生命週期。SG 將生命週期不重疊的區段合併配置於同一 DBC，並利用省下的 DBC 切分高移位熱點區段與分散跨階段全域變數，使 `SG_DBCs` 降至 **25~26** 個（較 32 個節省約 19%~22% 硬體資源），同時讓 `SG+BGP` 移位數較 `AVG+BGP` 大幅下降 **6.06%~46.61%**（例如 `DS2_jpeg` 下降 **36.96%**，與論文最高值 36.87% 極為接近）。
+- **階段性管線負載（`DS1–DS6`）**：過濾動態連結器與 `libc` 內部符號表汙染後，多階段 MiBench 管線的區域緩衝區呈現不重疊的 `[First, Last]` 生命週期。SG 將生命週期不重疊的區段合併配置於同一 DBC，並利用省下的 DBC 切分高移位熱點區段與分散跨階段全域變數，使 `SG_DBCs` 降至 **25–26** 個（較 32 個節省約 19%–22% 硬體資源），同時讓 `SG+BGP` 移位數較 `AVG+BGP` 大幅下降 **6.06%–46.61%**（例如 `DS2_jpeg` 下降 **36.96%**，與論文最高值 36.87% 極為接近）。
 - **高容量負載（`DS7~DS8`）**：`DS7_patricia`（11,472 變數）與 `DS8_dijkstra`（10,506 變數）之變數規模超過總容量的一半（8,192 變數），使單一 DBC 僅能容納 1 個區段而自然退化為 **32** 個 DBC，完整重現論文 Section 5.2 對 `DS7`、`DS8` 的理論分析；進一步疊加 SSM 後，`SG+BGP+SSM` 平均較 `AVG+BGP` 再壓低 **81.44%** 的移位開銷。

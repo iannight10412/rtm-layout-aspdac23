@@ -31,7 +31,7 @@ python repro\run_repro.py check-env
 # 2. 建置專案容器映像檔（rtm-asdac23-env）
 python repro\run_repro.py docker-build
 
-# 3. 於容器內一鍵完成 Figure 2~5 驗證、MiBench Trace 擷取與 Figure 6~8 CSV/SVG 產出
+# 3. 於容器內一鍵完成 Figure 2–5 驗證、MiBench Trace 擷取與 Figure 6–8 CSV/SVG 產出
 python repro\run_repro.py docker-test
 ```
 
@@ -81,7 +81,7 @@ python3 repro/run_repro.py synthetic --scale 0.25
 | **Exp 2 / Figure 7(a)**（Hybrid SPM Shifts） | SSM vs. FCFS / WA / LMR / LWSR | 91.10% / 78.61% / 30.26% / 22.12% | **91.95% / 70.42% / 25.21% / 19.07%** |
 | **Exp 2 / Figure 7(b)**（Hybrid SPM Latency） | SSM vs. FCFS / WA / LMR / LWSR | 84.62% / 65.68% / 15.05% / 9.43% | **85.39% / 53.29% / 14.33% / 7.49%** |
 | **Exp 2 / Figure 7(c)**（Hybrid SPM Energy） | SSM vs. FCFS / WA / LMR / LWSR | 99.99% / 64.95% / 14.82% / 8.92% | **87.68% / 57.95% / 16.69% / 8.91%** |
-| **Exp 3 / Figure 8**（SG+BGP vs. AVG+BGP） | Shifts 降幅 & 實際使用 `#DBCs` | 最高 -36.87%；DBCs: 23~30（DS7~8 為 32） | **最高 -46.61%（DS1~6 平均 -26.79%、全體平均 -20.09%）**<br>**DBCs: DS1~DS6 為 25~26，DS7~DS8 為 32** |
+| **Exp 3 / Figure 8**（SG+BGP vs. AVG+BGP） | Shifts 降幅 & 實際使用 `#DBCs` | 最高 -36.87%；DBCs: 23–30（DS7–DS8 為 32） | **最高 -46.61%（DS1–DS6 平均 -26.79%、全體平均 -20.09%）**<br>**DBCs: DS1–DS6 為 25–26，DS7–DS8 為 32** |
 | **Exp 3 / Figure 8**（SG+BGP+SSM vs. AVG+BGP） | 完整三階段組合 Shifts 降幅 | 全部資料集最低 | **平均再降 81.44%（8/8 資料集皆為最低）** |
 
 ---
@@ -125,7 +125,7 @@ python3 repro/run_repro.py synthetic --scale 0.25
 ---
 
 #### 實驗 3：多 DBC 區段分組與漸進組合最佳化（[exp3_fig8_combined.csv](repro/results_mibench/exp3_fig8_combined.csv)）
-`DS1~DS6` 具明顯階段性變數生命週期，`SG` 將實際使用的 DBC 數量降至 **25~26** 個，同時使 `SG+BGP` 移位數較 `AVG+BGP` 降低 **6.06%~46.61%**；`DS7~DS8` 為高容量網路／圖論工作負載，依演算法特性維持 **32** 個 DBC：
+`DS1–DS6` 具明顯階段性變數生命週期，`SG` 將實際使用的 DBC 數量降至 **25–26** 個，同時使 `SG+BGP` 移位數較 `AVG+BGP` 降低 **6.06%–46.61%**；`DS7–DS8` 為高容量網路／圖論工作負載，依演算法特性維持 **32** 個 DBC：
 
 | Dataset | `AVG+BGP_shifts` | `SG+BGP_shifts` | `SG+BGP` vs. `AVG+BGP` | `SG+BGP+SSM_shifts` | `AVG_DBCs` | `SG_DBCs` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
